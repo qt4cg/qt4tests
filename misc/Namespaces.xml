@@ -1119,6 +1119,7 @@
   <test-case name="namespaces-114">
     <description>Namespace bindings in documents and queries.</description>
     <created by="Christian Gruen" on="2026-11-27"/>
+    <modified by="Christian Gruen" on="2026-11-29" change="Fix expected result, #538"/>
     <environment ref="namespaces"/>
     <test><![CDATA[
       declare copy-namespaces no-preserve, inherit;
@@ -1132,10 +1133,14 @@
         )
       }
       let $w := <w xmlns="urn:w" xmlns:p="urn:w-p" xmlns:q="urn:w-q">{ /*/* }</w>
-      return deep-equal($signature($w), $signature(parse-xml(serialize($w))/*))
+      let $parsed := parse-xml(serialize($w))/*
+      return (
+        deep-equal($signature($w), $signature($parsed)),
+        ($w, $parsed) ! array { sort(in-scope-prefixes(.//*[@id = 'i27'])) }
+      )
     ]]></test>
     <result>
-      <assert-true/>
+      <assert-deep-eq>false(), [ "", "p", "q", "xml" ], [ "", "n", "p", "q", "xml" ]</assert-deep-eq>
     </result>
   </test-case>
 
@@ -1486,6 +1491,7 @@
   <test-case name="namespaces-147">
     <description>Namespace bindings in documents and queries.</description>
     <created by="Christian Gruen" on="2026-11-27"/>
+    <modified by="Christian Gruen" on="2026-11-29" change="Fix expected result, #538"/>
     <environment ref="namespaces"/>
     <test><![CDATA[
       declare copy-namespaces no-preserve, inherit;
@@ -1499,10 +1505,14 @@
         )
       }
       let $w := <w xmlns="urn:w" xmlns:p="urn:w-p" xmlns:q="urn:w-q">{ / }</w>
-      return deep-equal($signature($w), $signature(parse-xml(serialize($w))/*))
+      let $parsed := parse-xml(serialize($w))/*
+      return (
+        deep-equal($signature($w), $signature($parsed)),
+        ($w, $parsed) ! array { sort(in-scope-prefixes(.//*[@id = 'i27'])) }
+      )
     ]]></test>
     <result>
-      <assert-true/>
+      <assert-deep-eq>false(), [ "", "p", "q", "xml" ], [ "", "n", "p", "q", "xml" ]</assert-deep-eq>
     </result>
   </test-case>
 
