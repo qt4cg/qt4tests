@@ -70,5 +70,6 @@ return (
   for $stage at $i in $stages
   return `{ $i - 1 } { ($steps[$i - 1]?op, '∅')[1] }: { $stage }`,
   `round trip: { $plain eq $msg }`,
-  try { ξ:step('rot13') } catch * { `✗ { local-name-from-QName($err:code) }: rot13` }
+  let $bad := `rot{ $key mod 26 }`
+  return try { ξ:step($bad) } catch * { `✗ { local-name-from-QName($err:code) }: { $bad }` }
 )
