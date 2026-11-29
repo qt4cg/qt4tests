@@ -1964,4 +1964,165 @@
     </result>
   </test-case>
 
+  <!-- namespaces of direct element constructors are lexically scoped -->
+
+  <test-case name="namespaces-180">
+    <description>Namespace bindings in documents and queries.</description>
+    <created by="Christian Gruen" on="2026-11-29"/>
+    <test><![CDATA[
+      declare function local:f($s) { $s cast as xs:QName };
+      <x xmlns:p="urn:p">{ local:f('p:c') }</x>
+    ]]></test>
+    <result>
+      <error code="FONS0004"/>
+    </result>
+  </test-case>
+
+  <test-case name="namespaces-181">
+    <description>Namespace bindings in documents and queries.</description>
+    <created by="Christian Gruen" on="2026-11-29"/>
+    <test><![CDATA[
+      declare function local:f($s) { element { $s } {} };
+      <x xmlns:p="urn:p">{ local:f('p:c') }</x>
+    ]]></test>
+    <result>
+      <error code="XQDY0074"/>
+    </result>
+  </test-case>
+
+  <test-case name="namespaces-182">
+    <description>Namespace bindings in documents and queries.</description>
+    <created by="Christian Gruen" on="2026-11-29"/>
+    <test><![CDATA[
+      <x xmlns:p="urn:p">{
+        let $f := fn($s) { $s cast as xs:QName }
+        return namespace-uri-from-QName($f('p:c'))
+      }</x>/string()
+    ]]></test>
+    <result>
+      <assert-eq>"urn:p"</assert-eq>
+    </result>
+  </test-case>
+
+  <test-case name="namespaces-183">
+    <description>Namespace bindings in documents and queries.</description>
+    <created by="Christian Gruen" on="2026-11-29"/>
+    <test><![CDATA[
+      let $n := parse-xml('<y/>')/*
+      return <x xmlns:p="urn:p">{ in-scope-prefixes($n) }</x>/string()
+    ]]></test>
+    <result>
+      <assert-eq>"xml"</assert-eq>
+    </result>
+  </test-case>
+
+  <test-case name="namespaces-184">
+    <description>Namespace bindings in documents and queries.</description>
+    <created by="Christian Gruen" on="2026-11-29"/>
+    <test><![CDATA[
+      declare function local:e() { element e {} };
+      <x xmlns:p="urn:p">{ in-scope-prefixes(local:e()) }</x>/string()
+    ]]></test>
+    <result>
+      <assert-eq>"xml"</assert-eq>
+    </result>
+  </test-case>
+
+  <test-case name="namespaces-185">
+    <description>Namespace bindings in documents and queries.</description>
+    <created by="Christian Gruen" on="2026-11-29"/>
+    <test><![CDATA[
+      declare function local:f() { xs:QName#1 };
+      <x xmlns:p="urn:p">{ local:f()('p:c') }</x>
+    ]]></test>
+    <result>
+      <error code="FONS0004"/>
+    </result>
+  </test-case>
+
+  <test-case name="namespaces-186">
+    <description>Namespace bindings in documents and queries.</description>
+    <created by="Christian Gruen" on="2026-11-29"/>
+    <test><![CDATA[
+      declare function local:f() { function-lookup(xs:QName('xs:QName'), 1) };
+      <x xmlns:p="urn:p">{ local:f()('p:c') }</x>
+    ]]></test>
+    <result>
+      <error code="FONS0004"/>
+    </result>
+  </test-case>
+
+  <test-case name="namespaces-187">
+    <description>Namespace bindings in documents and queries.</description>
+    <created by="Christian Gruen" on="2026-11-29"/>
+    <test><![CDATA[
+      <x xmlns:p="urn:p">{
+        namespace-uri-from-QName(function-lookup(xs:QName('xs:QName'), 1)('p:c'))
+      }</x>/string()
+    ]]></test>
+    <result>
+      <assert-eq>"urn:p"</assert-eq>
+    </result>
+  </test-case>
+
+  <test-case name="namespaces-188">
+    <description>Namespace bindings in documents and queries.</description>
+    <created by="Christian Gruen" on="2026-11-29"/>
+    <test><![CDATA[
+      <x xmlns:p="urn:p" a="{ namespace-uri-from-QName(xs:QName('p:c')) }"/>/@a/string()
+    ]]></test>
+    <result>
+      <assert-eq>"urn:p"</assert-eq>
+    </result>
+  </test-case>
+
+  <test-case name="namespaces-189">
+    <description>Namespace bindings in documents and queries.</description>
+    <created by="Christian Gruen" on="2026-11-29"/>
+    <test><![CDATA[
+      <x xmlns:p="urn:u1">{
+        <y xmlns:p="urn:u2">{ namespace-uri-from-QName(xs:QName('p:c')) }</y>,
+        namespace-uri-from-QName(xs:QName('p:c'))
+      }</x> ! (string(y), string(text()))
+    ]]></test>
+    <result>
+      <assert-deep-eq>"urn:u2", "urn:u1"</assert-deep-eq>
+    </result>
+  </test-case>
+
+  <test-case name="namespaces-190">
+    <description>Namespace bindings in documents and queries.</description>
+    <created by="Christian Gruen" on="2026-11-29"/>
+    <test><![CDATA[
+      element e { namespace p { 'urn:p' }, xs:QName('p:c') }
+    ]]></test>
+    <result>
+      <error code="FONS0004"/>
+    </result>
+  </test-case>
+
+  <test-case name="namespaces-191">
+    <description>Namespace bindings in documents and queries.</description>
+    <created by="Christian Gruen" on="2026-11-29"/>
+    <test><![CDATA[
+      element e { attribute { QName('urn:p', 'p:a') } { '' }, element { 'p:b' } {} }
+    ]]></test>
+    <result>
+      <error code="XQDY0074"/>
+    </result>
+  </test-case>
+
+  <test-case name="namespaces-192">
+    <description>Namespace bindings in documents and queries.</description>
+    <created by="Christian Gruen" on="2026-11-29"/>
+    <test><![CDATA[
+      <x xmlns:p="urn:p">{
+        (xs:QName#1, xs:QName(?)) ! namespace-uri-from-QName(.('p:c'))
+      }</x>/string()
+    ]]></test>
+    <result>
+      <assert-eq>"urn:p urn:p"</assert-eq>
+    </result>
+  </test-case>
+
 </test-set>
