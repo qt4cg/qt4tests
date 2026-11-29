@@ -1405,5 +1405,148 @@
       </result>
    </test-case>
 
+   <test-case name="annotation-assertion-40-20">
+      <description>Function assertions %public and %private.</description>
+      <created by="Christian Gruen" on="2026-11-29"/>
+      <dependency type="spec" value="XQ40+"/>
+      <test>
+         declare %private function local:f() { 1 };
+         local:f#0 instance of %private fn(*)
+      </test>
+      <result>
+         <assert-true/>
+      </result>
+   </test-case>
+
+   <test-case name="annotation-assertion-40-21">
+      <description>Function assertions %public and %private.</description>
+      <created by="Christian Gruen" on="2026-11-29"/>
+      <dependency type="spec" value="XQ40+"/>
+      <test>
+         declare %private function local:f() { 1 };
+         local:f#0 instance of %public fn(*)
+      </test>
+      <result>
+         <assert-false/>
+      </result>
+   </test-case>
+
+   <test-case name="annotation-assertion-40-22">
+      <description>Function assertions %public and %private.</description>
+      <created by="Christian Gruen" on="2026-11-29"/>
+      <dependency type="spec" value="XQ40+"/>
+      <test>
+         declare function local:f() { 1 };
+         local:f#0 instance of %public fn() as item()*
+      </test>
+      <result>
+         <assert-true/>
+      </result>
+   </test-case>
+
+   <test-case name="annotation-assertion-40-23">
+      <description>Function assertions %public and %private.</description>
+      <created by="Christian Gruen" on="2026-11-29"/>
+      <dependency type="spec" value="XQ40+"/>
+      <test>
+         (count#1, fn() { 1 }) ! (
+           . instance of %public fn(*),
+           . instance of %private fn(*)
+         )
+      </test>
+      <result>
+         <assert-deep-eq>true(), false(), true(), false()</assert-deep-eq>
+      </result>
+   </test-case>
+
+   <test-case name="annotation-assertion-40-24">
+      <description>Function assertions %public and %private.</description>
+      <created by="Christian Gruen" on="2026-11-29"/>
+      <dependency type="spec" value="XQ40+"/>
+      <test>
+         ({}, []) ! (
+           . instance of %public fn(*),
+           . instance of %private fn(*)
+         )
+      </test>
+      <result>
+         <assert-deep-eq>true(), false(), true(), false()</assert-deep-eq>
+      </result>
+   </test-case>
+
+   <test-case name="annotation-assertion-40-25">
+      <description>Function assertions %public and %private.</description>
+      <created by="Christian Gruen" on="2026-11-29"/>
+      <dependency type="spec" value="XQ40+"/>
+      <test>
+         declare %public function local:f() { 1 };
+         local:f#0 instance of %public %private fn(*)
+      </test>
+      <result>
+         <assert-false/>
+      </result>
+   </test-case>
+
+   <test-case name="annotation-assertion-40-26">
+      <description>Function assertions %public and %private.</description>
+      <created by="Christian Gruen" on="2026-11-29"/>
+      <dependency type="spec" value="XQ40+"/>
+      <test>
+         declare %private function local:f($a, $b) { $a };
+         local:f(1, ?) instance of %private fn(*)
+      </test>
+      <result>
+         <assert-true/>
+      </result>
+   </test-case>
+
+   <test-case name="annotation-assertion-40-27">
+      <description>Function assertions %public and %private.</description>
+      <created by="Christian Gruen" on="2026-11-29"/>
+      <dependency type="spec" value="XQ40+"/>
+      <test>
+         let $f as %private fn(*) := count#1
+         return $f(1)
+      </test>
+      <result>
+         <error code="XPTY0004"/>
+      </result>
+   </test-case>
+
+   <test-case name="annotation-assertion-40-28">
+      <description>Function assertions %public and %private.</description>
+      <created by="Christian Gruen" on="2026-11-29"/>
+      <dependency type="spec" value="XQ40+"/>
+      <test>
+         declare function local:apply(
+           $f as %private fn() as item()*
+         ) {
+           $f()
+         };
+         local:apply(fn() { 1 })
+      </test>
+      <result>
+         <error code="XPTY0004"/>
+      </result>
+   </test-case>
+
+   <test-case name="annotation-assertion-40-29">
+      <description>Function assertions %public and %private.</description>
+      <created by="Christian Gruen" on="2026-11-29"/>
+      <dependency type="spec" value="XQ40+"/>
+      <test>
+         declare %private function local:one() { 1 };
+         declare function local:apply(
+           $f as %private fn() as item()*
+         ) {
+           $f()
+         };
+         local:apply(local:one#0)
+      </test>
+      <result>
+         <assert-eq>1</assert-eq>
+      </result>
+   </test-case>
+
 
 </test-set>
