@@ -3065,6 +3065,61 @@
       </result>
    </test-case>
 
+   <test-case name="fn-update-xnode-120">
+      <description>Evaluation of the fn:update function with XNodes.</description>
+      <created by="Christian Gruen" on="2026-11-29"/>
+      <test><![CDATA[
+         fn:update(
+           parse-xml("<a><b/><c/></a>", { 'base-uri': 'http://example.com/doc.xml' }),
+           fn { .//b },
+           { 'delete': () }
+         ) => base-uri()
+      ]]></test>
+      <result>
+         <assert-eq>'http://example.com/doc.xml'</assert-eq>
+      </result>
+   </test-case>
+
+   <test-case name="fn-update-xnode-121">
+      <description>Evaluation of the fn:update function with XNodes.</description>
+      <created by="Christian Gruen" on="2026-11-29"/>
+      <test><![CDATA[
+         fn:update(
+           parse-xml("<a><b/><c><d/></c></a>", { 'base-uri': 'http://example.com/doc.xml' })/a,
+           fn { b },
+           { 'delete': () }
+         )/c/d => base-uri()
+      ]]></test>
+      <result>
+         <assert-eq>'http://example.com/doc.xml'</assert-eq>
+      </result>
+   </test-case>
+
+   <test-case name="fn-update-xnode-122">
+      <description>Evaluation of the fn:update function with XNodes.</description>
+      <created by="Christian Gruen" on="2026-11-29"/>
+      <test><![CDATA[
+         fn:update(
+           parse-xml("<a xml:base='sub/'><b/></a>", { 'base-uri': 'http://example.com/doc.xml' })/a,
+           fn { b },
+           { 'rename': #c }
+         )/c => base-uri()
+      ]]></test>
+      <result>
+         <assert-eq>'http://example.com/sub/'</assert-eq>
+      </result>
+   </test-case>
+
+   <test-case name="fn-update-xnode-123">
+      <description>Evaluation of the fn:update function with XNodes.</description>
+      <created by="Christian Gruen" on="2026-11-29"/>
+      <environment ref="update-library"/>
+      <test>fn:update(., fn { .//*[1] }, { 'delete': () }) => document-uri()</test>
+      <result>
+         <assert-empty/>
+      </result>
+   </test-case>
+
    <test-case name="fn-update-mixed-001">
       <description>Evaluation of the fn:update function with XNodes and JNodes.</description>
       <created by="Christian Gruen" on="2026-09-26"/>
