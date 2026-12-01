@@ -1714,4 +1714,25 @@
       </result>
    </test-case>
 
+   <test-case name="Constr-compattr-prefix-5">
+      <description>Conflicting prefixes in element and attribute names.</description>
+      <created by="Christian Gruen" on="2026-12-01"/>
+      <dependency type="spec" value="XQ10+"/>
+      <test><![CDATA[
+         let $e := element e {
+           <a xmlns:p="u1" p:y=""/>/@*,
+           <a xmlns:p="u2" p:y=""/>/@*
+         }
+         return (
+           count($e/@*),
+           count(distinct-values($e/@*/namespace-uri())),
+           count(distinct-values($e/@*/prefix-from-QName(node-name(.)))),
+           every $a in $e/@* satisfies $a/.. is $e
+         )
+      ]]></test>
+      <result>
+         <assert-deep-eq>2, 2, 2, true()</assert-deep-eq>
+      </result>
+   </test-case>
+
 </test-set>

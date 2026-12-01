@@ -1503,4 +1503,60 @@
       </result>
    </test-case>
 
+   <test-case name="Constr-inscope-30">
+      <description>Namespace inheritance of nested and enclosed elements.</description>
+      <created by="Christian Gruen" on="2026-12-01"/>
+      <dependency type="spec" value="XQ10+"/>
+      <test><![CDATA[
+         declare copy-namespaces preserve, no-inherit;
+         <r xmlns:p="u">{ <x/>, <x/> }</r>/x/namespace-uri-for-prefix('p', .)
+      ]]></test>
+      <result>
+         <assert-deep-eq>'u', 'u'</assert-deep-eq>
+      </result>
+   </test-case>
+
+   <test-case name="Constr-inscope-31">
+      <description>Namespace inheritance of nested and enclosed elements.</description>
+      <created by="Christian Gruen" on="2026-12-01"/>
+      <dependency type="spec" value="XQ30+"/>
+      <test><![CDATA[
+         declare copy-namespaces preserve, inherit;
+         in-scope-prefixes(<r xmlns:p="u">{ namespace q { 'v' }, <x/> }</r>/x)
+      ]]></test>
+      <result>
+         <assert-permutation>'p', 'q', 'xml'</assert-permutation>
+      </result>
+   </test-case>
+
+   <test-case name="Constr-inscope-32">
+      <description>Namespace inheritance of nested and enclosed elements.</description>
+      <created by="Christian Gruen" on="2026-12-01"/>
+      <dependency type="spec" value="XQ10+"/>
+      <test><![CDATA[
+         declare copy-namespaces preserve, inherit;
+         in-scope-prefixes(
+           <r xmlns:p="u">{ attribute { QName('v', 'q:a') } { }, <x/> }</r>/x
+         )
+      ]]></test>
+      <result>
+         <assert-permutation>'p', 'q', 'xml'</assert-permutation>
+      </result>
+   </test-case>
+
+   <test-case name="Constr-inscope-33">
+      <description>Namespace inheritance of nested and enclosed elements.</description>
+      <created by="Christian Gruen" on="2026-12-01"/>
+      <dependency type="spec" value="XQ10+"/>
+      <test><![CDATA[
+         declare copy-namespaces preserve, no-inherit;
+         <r xmlns:p="u">{
+           element { QName('v', 'p:e') } { <x/> }
+         }</r>/*/x/namespace-uri-for-prefix('p', .)
+      ]]></test>
+      <result>
+         <assert-eq>'u'</assert-eq>
+      </result>
+   </test-case>
+
 </test-set>
