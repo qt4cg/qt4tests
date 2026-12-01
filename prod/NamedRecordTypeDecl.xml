@@ -2312,6 +2312,7 @@
    <test-case name="recordTypeDecl-177" covers-40="PR3037">
       <description>Evaluation of derived record types.</description>
       <created by="Christian Gruen" on="2026-11-11"/>
+      <modified by="Christian Gruen" on="2026-12-01" change="PR3100"/>
       <test>
          declare record local:p(x);
          declare record local:q extends local:p(y);
@@ -2322,7 +2323,7 @@
          )
       </test>
       <result>
-         <assert-deep-eq>true(), true(), false()</assert-deep-eq>
+         <assert-deep-eq>true(), false(), false()</assert-deep-eq>
       </result>
    </test-case>
 
@@ -2643,6 +2644,7 @@
    <test-case name="recordTypeDecl-192" covers-40="PR2979 PR3037">
       <description>Trivial extension to add an integrity constraint.</description>
       <created by="Michael Kay" on="2026-11-11"/>
+      <modified by="Christian Gruen" on="2026-12-01" change="PR3103"/>
       <test>
          declare record local:rectangle(x as xs:double, y as xs:double) where ?x ge 0 and ?y ge 0;
          declare record local:square extends local:rectangle() where ?x eq ?y;
@@ -2652,7 +2654,7 @@
          local:square(-5)?y
       </test>
       <result>
-         <error code="XPTY0004"/>
+         <error code="XPDY0157"/>
       </result>
    </test-case>
    
@@ -2698,13 +2700,14 @@
    <test-case name="recordTypeDecl-196" covers-40="PR2979 PR3037">
       <description>Failing cast.</description>
       <created by="Michael Kay" on="2026-11-11"/>
+      <modified by="Christian Gruen" on="2026-12-01" change="PR3103"/>
       <test>
          declare record local:rectangle(x as xs:double, y as xs:double);
          declare record local:square extends local:rectangle() where ?x eq ?y;
          local:rectangle(5, 6) cast as local:square
       </test>
       <result>
-         <error code="XPTY0004"/>
+         <error code="XPDY0157"/>
       </result>
    </test-case>
    
@@ -2737,56 +2740,60 @@
    <test-case name="recordTypeDecl-199" covers-40="PR2979 PR3037">
       <description>An integrity constraint that uses local variables</description>
       <created by="Michael Kay" on="2026-11-11"/>
+      <modified by="Christian Gruen" on="2026-12-01" change="PR3103"/>
       <test>
          declare record local:data(name as xs:string, value as xs:integer*)
             where every $i in ?value satisfies $i gt 0;
          local:data("foo", (8, 6, 3, -5, 10))
       </test>
       <result>
-         <error code="XPTY0004"/>
+         <error code="XPDY0157"/>
       </result>
    </test-case>
    
-   <test-case name="recordTypeDecl-200" covers-40="PR2979 PR3037">
+   <test-case name="recordTypeDecl-220" covers-40="PR2979 PR3037">
       <description>An very simple integrity constraint</description>
       <created by="Michael Kay" on="2026-11-11"/>
+      <modified by="Christian Gruen" on="2026-12-01" change="PR3103"/>
       <test>
          declare record local:data(name as xs:string, value as xs:integer)
             where ?value gt 0;
          local:data("foo", -10)
       </test>
       <result>
-         <error code="XPTY0004"/>
+         <error code="XPDY0157"/>
       </result>
    </test-case>
    
-   <test-case name="recordTypeDecl-201" covers-40="PR2979 PR3037">
+   <test-case name="recordTypeDecl-221" covers-40="PR2979 PR3037">
       <description>An very simple integrity constraint</description>
       <created by="Michael Kay" on="2026-11-11"/>
+      <modified by="Christian Gruen" on="2026-12-01" change="PR3103"/>
       <test>
          declare record local:data(name as xs:string, value as xs:integer)
             where ?value gt 0;
          {"name":"foo", "value":-10} coerce as local:data
       </test>
       <result>
-         <error code="XPTY0004"/>
+         <error code="XPDY0157"/>
       </result>
    </test-case>
    
-   <test-case name="recordTypeDecl-202" covers-40="PR2979 PR3037">
+   <test-case name="recordTypeDecl-222" covers-40="PR2979 PR3037">
       <description>An very simple integrity constraint, used in a cast expression </description>
       <created by="Michael Kay" on="2026-11-11"/>
+      <modified by="Christian Gruen" on="2026-12-01" change="PR3103"/>
       <test>
          declare record local:data(name as xs:string, value as xs:integer)
             where ?value gt 0;
          {"name":"foo", "value":-10} cast as local:data
       </test>
       <result>
-         <error code="XPTY0004"/>
+         <error code="XPDY0157"/>
       </result>
    </test-case>
    
-   <test-case name="recordTypeDecl-203" covers-40="PR2979 PR3037">
+   <test-case name="recordTypeDecl-223" covers-40="PR2979 PR3037">
       <description>Integrity constraint referencing global variable</description>
       <created by="Michael Kay" on="2026-11-11"/>
       <test>
@@ -2800,9 +2807,10 @@
       </result>
    </test-case>
    
-   <test-case name="recordTypeDecl-204" covers-40="PR2979 PR3037">
+   <test-case name="recordTypeDecl-224" covers-40="PR2979 PR3037">
       <description>Integrity constraint referencing global variable</description>
       <created by="Michael Kay" on="2026-11-11"/>
+      <modified by="Christian Gruen" on="2026-12-01" change="PR3103"/>
       <test>
          declare variable $var := 10;
          declare record local:data(name as xs:string, value as xs:integer)
@@ -2810,13 +2818,14 @@
          local:data("foo", 5)?value
       </test>
       <result>
-         <error code="XPTY0004"/>
+         <error code="XPDY0157"/>
       </result>
    </test-case>
    
-   <test-case name="recordTypeDecl-205" covers-40="PR2979 PR3037">
+   <test-case name="recordTypeDecl-225" covers-40="PR2979 PR3037">
       <description>Integrity constraint referencing user-defined function</description>
       <created by="Michael Kay" on="2026-11-11"/>
+      <modified by="Christian Gruen" on="2026-12-01" change="PR3103"/>
       <test>
          declare function test($x) { $x gt 10 };
          declare record local:data(name as xs:string, value as xs:integer)
@@ -2824,11 +2833,11 @@
          local:data("foo", 5)?value
       </test>
       <result>
-         <error code="XPTY0004"/>
+         <error code="XPDY0157"/>
       </result>
    </test-case>
    
-   <test-case name="recordTypeDecl-206" covers-40="PR2979 PR3037">
+   <test-case name="recordTypeDecl-226" covers-40="PR2979 PR3037">
       <description>Integrity constraint referencing user-defined function</description>
       <created by="Michael Kay" on="2026-11-11"/>
       <test>
@@ -2842,7 +2851,7 @@
       </result>
    </test-case>
    
-   <test-case name="recordTypeDecl-207" covers-40="PR2979 PR3037">
+   <test-case name="recordTypeDecl-227" covers-40="PR2979 PR3037">
       <description>Integrity constraint referencing another record type</description>
       <created by="Michael Kay" on="2026-11-11"/>
       <test>
@@ -2856,9 +2865,10 @@
       </result>
    </test-case>
    
-   <test-case name="recordTypeDecl-208" covers-40="PR2979 PR3037">
+   <test-case name="recordTypeDecl-228" covers-40="PR2979 PR3037">
       <description>Integrity constraint referencing another record type</description>
       <created by="Michael Kay" on="2026-11-11"/>
+      <modified by="Christian Gruen" on="2026-12-01" change="PR3103"/>
       <test>
          declare record local:percentage (n as xs:integer) where ?n ge 0 and ?n le 100;
          declare record local:data(name as xs:string, value as xs:integer)
@@ -2866,24 +2876,25 @@
          local:data("foo", 105)?value
       </test>
       <result>
-         <error code="XPTY0004"/>
+         <error code="XPDY0157"/>
       </result>
    </test-case>
    
-   <test-case name="recordTypeDecl-209" covers-40="PR2979 PR3037">
+   <test-case name="recordTypeDecl-229" covers-40="PR2979 PR3037">
       <description>Integrity constraint uses EBV</description>
       <created by="Michael Kay" on="2026-11-11"/>
+      <modified by="Christian Gruen" on="2026-12-01" change="PR3103"/>
       <test>
          declare record local:data(name as xs:string, value as element(*)*)
             where ?value;
          local:data("foo", ())?name
       </test>
       <result>
-         <error code="XPTY0004"/>
+         <error code="XPDY0157"/>
       </result>
    </test-case>
    
-   <test-case name="recordTypeDecl-210" covers-40="PR2979 PR3037">
+   <test-case name="recordTypeDecl-230" covers-40="PR2979 PR3037">
       <description>Integrity constraint uses EBV</description>
       <created by="Michael Kay" on="2026-11-11"/>
       <test>

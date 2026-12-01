@@ -494,7 +494,7 @@
    <test-case name="hof-038" covers-30="named-function-ref">
       <description> instance-of tests on user-defined function, varying the argument types - all false  </description>
       <created by="Michael Kay" on="2009-03-01"/>
-      <dependency type="spec" value="XQ30+"/>
+      <dependency type="spec" value="XQ30 XQ31"/>
       <test><![CDATA[
         declare function local:f($x as xs:long?, $y as xs:NCName?) as element(e) { 
             <e x="{$x}" y="{$y}"/> 
@@ -507,6 +507,25 @@
       ]]></test>
       <result>
          <assert-string-value>true false false false false</assert-string-value>
+      </result>
+   </test-case>
+
+   <test-case name="hof-038a" covers-40="PR3100">
+      <description> instance-of tests on user-defined function, varying the argument types - all false  </description>
+      <created by="Christian Gruen" on="2026-12-01"/>
+      <dependency type="spec" value="XQ40+"/>
+      <test><![CDATA[
+        declare function local:f($x as xs:long?, $y as xs:NCName?) as element(e) {
+            <e x="{$x}" y="{$y}"/>
+        };
+        local:f#2 instance of function(xs:int?, xs:NCName?) as element(e),
+        local:f#2 instance of function(xs:long?) as element(e),
+        local:f#2 instance of function(xs:long?, xs:NCName?, item()*) as element(e),
+        local:f#2 instance of function(xs:long, xs:anyAtomicType?) as element(e),
+        local:f#2 instance of function(item()+, item()+) as element(e)
+      ]]></test>
+      <result>
+         <assert-string-value>false false false false false</assert-string-value>
       </result>
    </test-case>
 
@@ -1263,10 +1282,20 @@
    <test-case name="function-item-14" covers-30="inline-function">
       <description>function(xs:string) as item() is a subtype of function(item()) as item()</description>
       <created by="John Snelson" on="2011-07-28"/>
-      <dependency type="spec" value="XP30+ XQ30+"/>
+      <dependency type="spec" value="XP30 XP31 XQ30 XQ31"/>
       <test>function($a as item()) as item() { $a } instance of function(xs:string) as item()</test>
       <result>
         <assert-true/>
+      </result>
+   </test-case>
+
+   <test-case name="function-item-14a" covers-40="PR3100">
+      <description>function(item()) as item() is not a subtype of function(xs:string) as item()</description>
+      <created by="Christian Gruen" on="2026-12-01"/>
+      <dependency type="spec" value="XP40+ XQ40+"/>
+      <test>function($a as item()) as item() { $a } instance of function(xs:string) as item()</test>
+      <result>
+        <assert-false/>
       </result>
    </test-case>
 
@@ -1365,8 +1394,18 @@
    <test-case name="inline-function-7" covers-30="inline-function">
       <description>If a function parameter is declared using a name but no type, its default type is item()*.</description>
       <created by="John Snelson" on="2011-07-28"/>
-      <dependency type="spec" value="XP30+ XQ30+"/>
+      <dependency type="spec" value="XP30 XP31 XQ30 XQ31"/>
       <test>function($a as node()+, $b) as xs:double { $a * $b + 5 } instance of function(node(), item()*) as xs:double</test>
+      <result>
+        <assert-true/>
+      </result>
+   </test-case>
+
+   <test-case name="inline-function-7a" covers-40="PR3100">
+      <description>If a function parameter is declared using a name but no type, its default type is item()*.</description>
+      <created by="Christian Gruen" on="2026-12-01"/>
+      <dependency type="spec" value="XP40+ XQ40+"/>
+      <test>function($a as node()+, $b) as xs:double { $a * $b + 5 } instance of function(node()+, item()*) as xs:double</test>
       <result>
         <assert-true/>
       </result>
@@ -1375,8 +1414,18 @@
    <test-case name="inline-function-8" covers-30="inline-function">
       <description>If the result type is omitted from a function declaration, its default result type is item()*.</description>
       <created by="John Snelson" on="2011-07-28"/>
-      <dependency type="spec" value="XP30+ XQ30+"/>
+      <dependency type="spec" value="XP30 XP31 XQ30 XQ31"/>
       <test>function($a as node()+) { $a + 5 } instance of function(node()) as item()*</test>
+      <result>
+        <assert-true/>
+      </result>
+   </test-case>
+
+   <test-case name="inline-function-8a" covers-40="PR3100">
+      <description>If the result type is omitted from a function declaration, its default result type is item()*.</description>
+      <created by="Christian Gruen" on="2026-12-01"/>
+      <dependency type="spec" value="XP40+ XQ40+"/>
+      <test>function($a as node()+) { $a + 5 } instance of function(node()+) as item()*</test>
       <result>
         <assert-true/>
       </result>
