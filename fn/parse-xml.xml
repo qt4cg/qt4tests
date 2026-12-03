@@ -10,6 +10,19 @@
          <created by="Anonymous" on="2005-12-07"/>
       </schema>
    </environment>
+
+    <environment name="trust-dtd-a">
+      <allow href="parse-xml/a.dtd"/>
+   </environment>
+
+    <environment name="trust-dtd-b">
+      <allow href="parse-xml/b.dtd"/>
+   </environment>
+    
+    <environment name="trust-dtd-a-b">
+      <allow href="parse-xml/a.dtd"/>
+      <allow href="parse-xml/b.dtd"/>
+   </environment>
     
     <test-case name="parse-xml-001">
         <description>parse-xml test</description>
@@ -118,6 +131,39 @@
         <environment name="empty"/>
         <dependency type="spec" value="XP40+ XQ40+"></dependency>
         <test><![CDATA[parse-xml("<!DOCTYPE a SYSTEM 'parse-xml/a.dtd'><a>foo</a>", {'trust-external':false()})]]></test>
+        <result>
+            <error code="FODC0016"/>
+        </result>
+    </test-case>
+
+    <test-case name="parse-xml-008c">
+        <description>parse-xml test - with external DTD - 4.0 trust-external=false but allow-list includes DTD</description>
+        <created by="Norm Tovey-Walsh" on="2026-12-02"/>        
+        <environment ref="trust-dtd-a"/>
+        <dependency type="spec" value="XP40+ XQ40+"></dependency>
+        <test><![CDATA[parse-xml("<!DOCTYPE a SYSTEM 'parse-xml/a.dtd'><a>foo</a>", {'trust-external':false()})]]></test>
+        <result>
+            <assert-xml><![CDATA[<a>foo</a>]]></assert-xml>
+        </result>
+    </test-case>
+
+    <test-case name="parse-xml-008d">
+        <description>parse-xml test - with external DTD - 4.0 trust-external=false but allow-list includes DTDs a and b</description>
+        <created by="Norm Tovey-Walsh" on="2026-12-02"/>        
+        <environment ref="trust-dtd-a-b"/>
+        <dependency type="spec" value="XP40+ XQ40+"></dependency>
+        <test><![CDATA[parse-xml("<!DOCTYPE a SYSTEM 'parse-xml/b.dtd'><a>foo</a>", {'trust-external':false()})]]></test>
+        <result>
+            <assert-xml><![CDATA[<a>foo</a>]]></assert-xml>
+        </result>
+    </test-case>
+
+    <test-case name="parse-xml-008e">
+        <description>parse-xml test - with external DTD - 4.0 trust-external=false but allow-list includes only DTD a</description>
+        <created by="Norm Tovey-Walsh" on="2026-12-02"/>        
+        <environment ref="trust-dtd-b"/>
+        <dependency type="spec" value="XP40+ XQ40+"></dependency>
+        <test><![CDATA[parse-xml("<!DOCTYPE a SYSTEM 'parse-xml/b.dtd'><a>foo</a>", {'trust-external':false()})]]></test>
         <result>
             <error code="FODC0016"/>
         </result>
