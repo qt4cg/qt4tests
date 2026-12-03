@@ -2839,22 +2839,24 @@
    <test-case name="element-to-map-707" covers-40="PR2931">
       <description>Escaping of names.</description>
       <created by="Christian Gruen" on="2026-10-13"/>
+      <modified by="Michael Kay" on="2026-12-03" change="invalid escapes should not be decoded"/>
       <test><![CDATA[
          element-to-map(parse-xml('<a_x0000_/>')/*, { 'escape-names': true() })
       ]]></test>
       <result>
-         <error code="FOCH0001"/>
+         <assert-deep-eq>{"a_x0000_":""}</assert-deep-eq>
       </result>
    </test-case>
 
    <test-case name="element-to-map-708" covers-40="PR2931">
       <description>Escaping of names.</description>
       <created by="Christian Gruen" on="2026-10-13"/>
+      <modified by="Michael Kay" on="2026-12-03" change="invalid escapes should not be decoded"/>
       <test><![CDATA[
          element-to-map(parse-xml('<a_xD800_/>')/*, { 'escape-names': true() })
       ]]></test>
       <result>
-         <error code="FOCH0001"/>
+         <assert-deep-eq>{"a_xD800_":""}</assert-deep-eq>
       </result>
    </test-case>
 
@@ -2954,22 +2956,24 @@
    <test-case name="element-to-map-717" covers-40="PR2931">
       <description>Escaping of names.</description>
       <created by="Christian Gruen" on="2026-10-13"/>
+      <modified by="Michael Kay" on="2026-12-03" change="invalid escapes should not be decoded"/>
       <test><![CDATA[
          element-to-map(parse-xml('<a_x110000_/>')/*, { 'escape-names': true() })
       ]]></test>
       <result>
-         <error code="FOCH0001"/>
+         <assert-deep-eq>{"a_x110000_":""}</assert-deep-eq>
       </result>
    </test-case>
 
    <test-case name="element-to-map-718" covers-40="PR2931">
       <description>Escaping of names.</description>
       <created by="Christian Gruen" on="2026-10-13"/>
+      <modified by="Michael Kay" on="2026-12-03" change="invalid escapes should not be decoded"/>
       <test><![CDATA[
          element-to-map(parse-xml('<a_xFFFE_/>')/*, { 'escape-names': true() })
       ]]></test>
       <result>
-         <error code="FOCH0001"/>
+         <assert-deep-eq>{"a_xFFFE_":""}</assert-deep-eq>
       </result>
    </test-case>
 
@@ -3055,22 +3059,6 @@
       </result>
    </test-case>
 
-   <test-case name="element-to-map-727" covers-40="PR2931">
-      <description>Escaping of names: partially non-canonical escapes are not decoded.</description>
-      <created by="Christian Gruen" on="2026-12-03"/>
-      <test><![CDATA[
-         element-to-map(
-           parse-xml('<r><a_x0020_b_x0062_/><a_x002a_/><a_x0041_/><a_x00000A_/><a_x0062__xD800_/></r>')/*,
-           { 'escape-names': true() }
-         )
-      ]]></test>
-      <result>
-         <assert-deep-eq>{ 'r': {
-           'a_x0020_b_x0062_': '', 'a_x002a_': '', 'a_x0041_': '', 'a_x00000A_': '', 'a_x0062__xD800_': ''
-         } }</assert-deep-eq>
-      </result>
-   </test-case>
-
    <test-case name="element-to-map-726" covers-40="PR2931">
       <description>Escaping of names.</description>
       <created by="Christian Gruen" on="2026-10-13"/>
@@ -3121,10 +3109,27 @@
       </description>
       <created by="Michael Kay" on="2026-12-03"/>
       <test><![CDATA[
-         element-to-map(parse-xml('<_x0041_:fred xmlns:_x0041_>xx</_x0041_:fred>')/*, { 'escape-names': true() })
+         element-to-map(parse-xml('<_x0041_:fred xmlns:_x0041_="a.uri">xx</_x0041_:fred>')/*, 
+                       { 'escape-names': true(), 'name-format': 'lexical' })
       ]]></test>
       <result>
-         <assert-deep-eq>{ '_x0020__x0041_': 'xx' }</assert-deep-eq>
+         <assert-deep-eq>{ '_x0041_:fred': 'xx' }</assert-deep-eq>
+      </result>
+   </test-case>
+   
+   <test-case name="element-to-map-730" covers-40="PR2931">
+      <description>Escaping of names: partially non-canonical escapes are not decoded.</description>
+      <created by="Christian Gruen" on="2026-12-03"/>
+      <test><![CDATA[
+         element-to-map(
+           parse-xml('<r><a_x0020_b_x0062_/><a_x002a_/><a_x0041_/><a_x00000A_/><a_x0062__xD800_/></r>')/*,
+           { 'escape-names': true() }
+         )
+      ]]></test>
+      <result>
+         <assert-deep-eq>{ 'r': {
+           'a_x0020_b_x0062_': '', 'a_x002a_': '', 'a_x0041_': '', 'a_x00000A_': '', 'a_x0062__xD800_': ''
+         } }</assert-deep-eq>
       </result>
    </test-case>
    
