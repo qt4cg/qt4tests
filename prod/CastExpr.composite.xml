@@ -241,6 +241,18 @@
       </result>
    </test-case>
    
+   <test-case name="cast-array-022">
+      <description>Casting an array to a namespace-sensitive type</description>
+      <created by="Michael Kay" on="2026-11-30"/>
+      <test>
+         declare namespace m = "http://m.org.ns/";
+         [("a", "b"), ("m:a", "m:b")] cast as array(xs:QName+)</test>
+      <result>
+         <assert-deep-eq>[(fn:QName("", "a"), fn:QName("", "b")),
+                           (fn:QName("http://m.org.ns/", "m:a"), fn:QName("http://m.org.ns/", "m:b"))]</assert-deep-eq>
+      </result>
+   </test-case>
+   
    <test-case name="cast-array-901">
       <description>Casting an array, failure case</description>
       <created by="Michael Kay" on="2026-07-28"/>
@@ -701,6 +713,22 @@
       </test>
       <result>
          <assert-deep-eq>{ "x": 1, "f": 1 }</assert-deep-eq>
+      </result>
+   </test-case>
+   
+   <test-case name="cast-record-014" covers-40="PR3058">
+      <description>Casting to a labeled record type with namespace-sensitive fields</description>
+      <created by="Michael Kay" on="2026-11-30"/>
+      <dependency type="spec" value="XQ40+"/>
+      <test>
+         declare record R(x as xs:integer, y as array(xs:QName));
+         {"x":1, "y":["xml:space", "xml:id"]} cast as R
+      </test>
+      <result>
+         <all-of>
+            <assert>type-of($result) = "Q{}R"</assert>
+            <assert-deep-eq>{ "x": 1, "y": [#xml:space, #xml:id] }</assert-deep-eq>
+         </all-of>
       </result>
    </test-case>
 

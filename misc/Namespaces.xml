@@ -2113,12 +2113,45 @@
   </test-case>
 
   <test-case name="namespaces-192">
-    <description>Namespace bindings in documents and queries.</description>
+    <description>Constructor function dependent on static namespace context</description>
     <created by="Christian Gruen" on="2026-11-29"/>
     <test><![CDATA[
       <x xmlns:p="urn:p">{
-        (xs:QName#1, xs:QName(?)) ! namespace-uri-from-QName(.('p:c'))
+        ( xs:QName#1, xs:QName(?)) ! namespace-uri-from-QName(.('p:c'))
       }</x>/string()
+    ]]></test>
+    <result>
+      <assert-eq>"urn:p urn:p"</assert-eq>
+    </result>
+  </test-case>
+  
+  <test-case name="namespaces-193">
+    <description>Constructor function dependent on static namespace context</description>
+    <created by="Michael Kay" on="2026-11-29"/>
+    <test><![CDATA[
+      declare function f($x as xs:string) {
+        <x xmlns:p="urn:p">{
+          xs:QName($x) => namespace-uri-from-QName()
+        }</x>/string()
+      };
+      f('p:local')
+    ]]></test>
+    <result>
+      <assert-eq>"urn:p"</assert-eq>
+    </result>
+  </test-case>
+  
+  <test-case name="namespaces-194">
+    <description>Constructor function dependent on static namespace context</description>
+    <created by="Michael Kay" on="2026-11-29"/>
+    <test><![CDATA[
+      declare function f() {
+        <x xmlns:p="urn:p">{
+          (Q#1, Q(?)) ! namespace-uri-from-QName(.('p:c'))
+        }</x>/string()
+      };
+      declare type Q as xs:QName;
+      f()
     ]]></test>
     <result>
       <assert-eq>"urn:p urn:p"</assert-eq>
