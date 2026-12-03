@@ -2911,11 +2911,12 @@
    <test-case name="element-to-map-714" covers-40="PR2931">
       <description>Escaping of names.</description>
       <created by="Christian Gruen" on="2026-10-13"/>
+      <modified by="Christian Gruen" on="2026-12-03" change="non-canonical names are retained, see issue #540"/>
       <test><![CDATA[
          element-to-map(parse-xml('<_x0031__x0032_/>')/*, { 'escape-names': true() })
       ]]></test>
       <result>
-         <assert-deep-eq>{ '12': '' }</assert-deep-eq>
+         <assert-deep-eq>{ '_x0031__x0032_': '' }</assert-deep-eq>
       </result>
    </test-case>
 
@@ -2966,11 +2967,12 @@
    <test-case name="element-to-map-719" covers-40="PR2931">
       <description>Escaping of names.</description>
       <created by="Christian Gruen" on="2026-10-13"/>
+      <modified by="Christian Gruen" on="2026-12-03" change="non-canonical names are retained, see issue #540"/>
       <test><![CDATA[
          element-to-map(parse-xml('<a_x01D11E_/>')/*, { 'escape-names': true() })
       ]]></test>
       <result>
-         <assert-deep-eq>{ 'a' || codepoints-to-string(119070): '' }</assert-deep-eq>
+         <assert-deep-eq>{ 'a_x01D11E_': '' }</assert-deep-eq>
       </result>
    </test-case>
 
@@ -3040,6 +3042,22 @@
       ]]></test>
       <result>
          <assert-deep-eq>{ 'a': [ 't', { 'b c': '' } ] }</assert-deep-eq>
+      </result>
+   </test-case>
+
+   <test-case name="element-to-map-727" covers-40="PR2931">
+      <description>Escaping of names: partially non-canonical escapes are not decoded.</description>
+      <created by="Christian Gruen" on="2026-12-03"/>
+      <test><![CDATA[
+         element-to-map(
+           parse-xml('<r><a_x0020_b_x0062_/><a_x002a_/><a_x0041_/><a_x00000A_/><a_x0062__xD800_/></r>')/*,
+           { 'escape-names': true() }
+         )
+      ]]></test>
+      <result>
+         <assert-deep-eq>{ 'r': {
+           'a_x0020_b_x0062_': '', 'a_x002a_': '', 'a_x0041_': '', 'a_x00000A_': '', 'a_x0062__xD800_': ''
+         } }</assert-deep-eq>
       </result>
    </test-case>
 
