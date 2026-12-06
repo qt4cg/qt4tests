@@ -158,7 +158,7 @@
       </result>
    </test-case>
    
-   <test-case name="element-to-map-017">
+   <test-case name="element-to-map-017" covers-40="PR2449">
       <description> Namespaced elements: xsi:type is dropped</description>
       <created by="Michael Kay" on="2024-11-16"/>
       <modified by="Christian Gruen" on="2026-01-22" change="qtspecs#1948"/>
@@ -551,31 +551,27 @@
       </result>
    </test-case>
    
-   <test-case name="element-to-map-221">
+   <test-case name="element-to-map-221" covers-40="PR3099">
       <description> element node - implicit - simple plus</description>
       <created by="Michael Kay" on="2024-11-16"/>
+      <modified by="Michael Kay" on="2026-12-03" change="PR3099"/>
       <test><![CDATA[
          element-to-map(parse-xml('<a id="zz" x="22">babel</a>')/a)
       ]]></test>
       <result>
-         <any-of>
-            <assert-deep-eq>{"a":{"@id":"zz","@x":"22","#content":"babel"}}</assert-deep-eq> 
-            <assert-deep-eq>{"a":{"@x":"22","@id":"zz","#content":"babel"}}</assert-deep-eq> 
-         </any-of>
+         <assert-deep-eq>{"a":{"@id":"zz","@x":22,"#content":"babel"}}</assert-deep-eq> 
       </result>
    </test-case>
    
    <test-case name="element-to-map-222">
       <description> element node - implicit - simple plus - whitespace</description>
       <created by="Michael Kay" on="2024-11-16"/>
+      <modified by="Michael Kay" on="2026-12-03" change="PR3099"/>
       <test><![CDATA[
          element-to-map(parse-xml('<a id="zz" x="22"> </a>')/a)
       ]]></test>
       <result>
-         <any-of>
-            <assert-deep-eq>{"a":{"@id":"zz","@x":"22","#content":" "}}</assert-deep-eq> 
-            <assert-deep-eq>{"a":{"@x":"22","@id":"zz","#content":" "}}</assert-deep-eq> 
-         </any-of>
+         <assert-deep-eq>{"a":{"@id":"zz","@x":22,"#content":" "}}</assert-deep-eq> 
       </result>
    </test-case>
    
@@ -601,14 +597,15 @@
       </result>
    </test-case>
    
-   <test-case name="element-to-map-225">
+   <test-case name="element-to-map-225" covers-40="PR3099">
       <description> element node - implicit - simple plus - attribute in namespace</description>
       <created by="Michael Kay" on="2024-11-16"/>
+      <modified by="Michael Kay" on="2026-12-03" change="PR3099"/>
       <test><![CDATA[
-         element-to-map(parse-xml('<a id="zz" p:x="22" xmlns:p="http://p.com/">babel</a>')/a)
+         element-to-map(parse-xml('<a id="zz" p:x="true" xmlns:p="http://p.com/">babel</a>')/a)
       ]]></test>
       <result>
-         <assert-deep-eq>{"a":{"@id":"zz","@Q{http://p.com/}x":"22","#content":"babel"}}</assert-deep-eq>  
+         <assert-deep-eq>{"a":{"@id":"zz","@Q{http://p.com/}x":true(),"#content":"babel"}}</assert-deep-eq>  
       </result>
    </test-case>
    
@@ -887,6 +884,41 @@
          <assert-deep-eq>{"a":[{"@nr":1,"p":"One"},{"@nr":2,"p":"Two"},{"@nr":3,"p":"Three"}]}</assert-deep-eq> 
       </result>
    </test-case>
+   
+   <test-case name="element-to-map-275" covers-40="PR3099">
+      <description> element node - implicit - list - xs:double</description>
+      <created by="Michael Kay" on="2026-12-03"/>
+      <test><![CDATA[
+         element-to-map(parse-xml('<a><b nr="1.0e0"><p>One</p></b><b nr="2.0e0"><p>Two</p></b><b nr="3.0e0"><p>Three</p></b></a>')/a)
+      ]]></test>
+      <result>
+         <assert>every $v in $result//@nr satisfies $v instance of xs:double</assert> 
+      </result>
+   </test-case>
+   
+   <test-case name="element-to-map-276" covers-40="PR3099">
+      <description> element node - implicit - list - xs:decimal</description>
+      <created by="Michael Kay" on="2026-12-03"/>
+      <test><![CDATA[
+         element-to-map(parse-xml('<a><b nr="1.2"><p>One</p></b><b nr="2.2"><p>Two</p></b><b nr="3.2"><p>Three</p></b></a>')/a)
+      ]]></test>
+      <result>
+         <assert>every $v in $result//@nr satisfies $v instance of xs:decimal</assert> 
+      </result>
+   </test-case>
+   
+   <test-case name="element-to-map-277" covers-40="PR3099">
+      <description> element node - implicit - list - NaN, INF</description>
+      <created by="Michael Kay" on="2026-12-03"/>
+      <test><![CDATA[
+         element-to-map(parse-xml('<a><b nr="NaN"><p>One</p></b><b nr="INF"><p>Two</p></b><b nr="-INF"><p>Three</p></b></a>')/a)
+      ]]></test>
+      <result>
+         <assert>every $v in $result//@nr satisfies $v instance of xs:untypedAtomic</assert> 
+      </result>
+   </test-case>
+   
+   
    
  
    
