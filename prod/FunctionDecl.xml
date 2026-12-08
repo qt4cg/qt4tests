@@ -3002,11 +3002,13 @@
    <test-case name="function-decl-40-053" covers-40="PR2941">
       <description>Default values of function parameters.</description>
       <created by="Christian Gruen" on="2026-10-06"/>
+      <modified by="Christian Gruen" on="2026-12-04" change="avoid infinite recursion, see issue #543"/>
       <dependency type="spec" value="XQ40+"/>
       <test>
-         declare function local:f($x := (., local:f#0)) { $x };
+         declare function local:f($x := (., local:g#0)) { $x };
+         declare function local:g($y := .) { $y };
          let $f := 1 ! local:f#0
-         return $f()[2]()[2]()[1]
+         return 2 ! $f()[2]()
       </test>
       <result>
          <assert-eq>1</assert-eq>

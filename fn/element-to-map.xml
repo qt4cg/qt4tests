@@ -563,7 +563,7 @@
       </result>
    </test-case>
    
-   <test-case name="element-to-map-222">
+   <test-case name="element-to-map-222" covers-40="PR3099">
       <description> element node - implicit - simple plus - whitespace</description>
       <created by="Michael Kay" on="2024-11-16"/>
       <modified by="Michael Kay" on="2026-12-03" change="PR3099"/>
@@ -3170,6 +3170,73 @@
    
    
    
+   <test-case name="element-to-map-740" covers-40="PR3099">
+      <description>Attributes and text in the mixed layout.</description>
+      <created by="Christian Gruen" on="2026-12-04"/>
+      <test><![CDATA[
+         element-to-map(
+           parse-xml('<a x="1" y="2">t<b/></a>')/a,
+           { 'plan': { 'a': { 'layout': 'mixed' }, '@y': { 'type': 'skip' } } }
+         )
+      ]]></test>
+      <result>
+         <assert-deep-eq>{ 'a': [ { '@x': 1 }, 't', { 'b': '' } ] }</assert-deep-eq>
+      </result>
+   </test-case>
+
+   <test-case name="element-to-map-741" covers-40="PR3099">
+      <description>Attributes and text in the mixed layout.</description>
+      <created by="Christian Gruen" on="2026-12-04"/>
+      <test><![CDATA[
+         element-to-map(
+           parse-xml('<a x="1">t<b/></a>')/a,
+           { 'plan': { 'a': { 'layout': 'mixed' }, '@x': { 'type': 'string' } } }
+         )?a?1?('@x') instance of xs:untypedAtomic
+      ]]></test>
+      <result>
+         <assert-true/>
+      </result>
+   </test-case>
+
+   <test-case name="element-to-map-742">
+      <description>Attributes and text in the mixed layout.</description>
+      <created by="Christian Gruen" on="2026-12-04"/>
+      <test><![CDATA[
+         element-to-map(parse-xml('<a>t<b/></a>')/a)?a?1 instance of xs:untypedAtomic
+      ]]></test>
+      <result>
+         <assert-true/>
+      </result>
+   </test-case>
+
+   <test-case name="element-to-map-743">
+      <description>Attributes and text in the mixed layout.</description>
+      <created by="Christian Gruen" on="2026-12-04"/>
+      <test><![CDATA[
+         map:get(
+           element-to-map(parse-xml('<a>t<?pi data?><b/></a>')/a)?a?2,
+           '#processing-instruction'
+         )?('#target') instance of xs:NCName
+      ]]></test>
+      <result>
+         <assert-true/>
+      </result>
+   </test-case>
+
+   <test-case name="element-to-map-744" covers-40="PR2707">
+      <description>Attributes and text in the mixed layout.</description>
+      <created by="Christian Gruen" on="2026-12-04"/>
+      <test><![CDATA[
+         element-to-map(
+           parse-xml('<a x="1">t<x/></a>')/a,
+           { 'attribute-marker': '' }
+         )
+      ]]></test>
+      <result>
+         <assert-deep-eq>{ 'a': [ { '@x': 1 }, 't', { 'x': '' } ] }</assert-deep-eq>
+      </result>
+   </test-case>
+
 </test-set>
    
 
