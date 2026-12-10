@@ -2416,6 +2416,56 @@ return compare($a, $b)
       </result>
    </test-case>
    
+   <test-case name="F6-summary-of-atomic-comparison-methods">
+      <description>Test the contents of appendix F.6 in the XPath 4.0 specification</description>
+      <created by="Michael Kay" on="2026-12-09"/>
+      <dependency type="spec" value="XQ40+"/>
+      <test>
+            declare default collation "http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive";
+            for $operands in (
+               [(), ()],
+               [12, ()],
+               [(1,2), (2,3)],
+               [12, 12e0],
+               [0.2, 0.2e0],
+               [number('NaN'), number('NaN')],
+               [+0e0, -0e0],
+               ["A", "a"],
+               ["A", 12],
+               [element #a {"A"}, "A"],
+               [element #a {12}, 12],
+               [xs:time('12:00:00Z'), xs:time('13:00:00+01:00')],
+               [adjust-time-to-timezone(xs:time('13:00:00Z'), implicit-timezone()), xs:time('13:00:00')], 
+               [xs:hexBinary('0000'), xs:base64Binary('AAA=')])
+            return array{
+              for $comparator in (op('='), op('eq'), fn:deep-equal#2, fn:atomic-equal#2, fn:compare#2)
+              return try {
+                     $comparator($operands?1, $operands?2) otherwise "()"
+                   } catch * {
+                     "error"
+                   }
+            }
+      </test>
+      <result>
+         <all-of>
+            <assert>deep-equal($result[1], [false(), "()", true(), "error", "()"])</assert>
+            <assert>deep-equal($result[2], [false(), "()", false(), "error", "()"])</assert>
+            <assert>deep-equal($result[3], [true(), "error", false(), "error", "error"])</assert>
+            <assert>deep-equal($result[4], [true(), true(), true(), true(), 0])</assert>
+            <assert>deep-equal($result[5], [false(), false(), false(), false(), -1])</assert>
+            <assert>deep-equal($result[6], [false(), false(), true(), true(), 0])</assert>
+            <assert>deep-equal($result[7], [true(), true(), true(), true(), 0])</assert>
+            <assert>deep-equal($result[8], [true(), true(), true(), false(), 0])</assert>
+            <assert>deep-equal($result[9], ["error", "error", false(), false(), "error"])</assert>
+            <assert>deep-equal($result[10], [true(), true(), false(), true(), 0])</assert>
+            <assert>deep-equal($result[11], [true(), "error", false(), false(), "error"])</assert>
+            <assert>deep-equal($result[12], [true(), true(), true(), true(), 0])</assert>
+            <assert>deep-equal($result[13], [true(), true(), true(), false(), 0])</assert>
+            <assert>deep-equal($result[14], [true(), true(), true(), true(), 0])</assert>
+         </all-of>
+         
+      </result>
+   </test-case>
    
    
    <test-case name="compare-error-01" covers-40="PR909">
