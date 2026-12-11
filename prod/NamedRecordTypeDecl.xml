@@ -1663,7 +1663,7 @@
    </test-case>
    
    <test-case name="recordTypeDecl-123" covers-40="PR2979">
-      <description>Static field not settable using constructor</description>
+      <description>Fixed field not settable using constructor</description>
       <created by="Michael Kay" on="2026-10-29"/>
       <modified by="Christian Gruen" on="2026-10-31" change="fixed error code"/>
       <test><![CDATA[
@@ -2094,24 +2094,32 @@
    <test-case name="recordTypeDecl-161" covers-40="PR3037">
       <description>Evaluation of derived record types.</description>
       <created by="Christian Gruen" on="2026-11-11"/>
+      <modified by="Michael Kay" on="2026-12-11" change="Alternative error code"/>
       <test>
          declare record local:b extends local:unknown(y);
          1
       </test>
       <result>
-         <error code="XQST0155"/>
+         <any-of>
+            <error code="XPST0051"/>
+            <error code="XQST0155"/>
+         </any-of>        
       </result>
    </test-case>
 
    <test-case name="recordTypeDecl-162" covers-40="PR3037">
       <description>Evaluation of derived record types.</description>
       <created by="Christian Gruen" on="2026-11-11"/>
+      <modified by="Michael Kay" on="2026-12-11" change="Alternative error code"/>
       <test>
          declare record local:b extends xs:string(y);
          1
       </test>
       <result>
-         <error code="XQST0155"/>
+         <any-of>
+            <error code="XPST0051"/>
+            <error code="XQST0155"/>
+         </any-of> 
       </result>
    </test-case>
 
@@ -2169,13 +2177,17 @@
    <test-case name="recordTypeDecl-167" covers-40="PR3037">
       <description>Evaluation of derived record types.</description>
       <created by="Christian Gruen" on="2026-11-11"/>
+      <modified by="Michael Kay" on="2026-12-11" change="Alternative error code"/>
       <test>
          declare record local:a(%fixed x as xs:integer := 1);
          declare record local:b extends local:a(%fixed x as xs:string := '');
          1
       </test>
       <result>
-         <error code="XQST0155"/>
+         <any-of>
+            <error code="XPST0021"/>
+            <error code="XQST0155"/>
+         </any-of>
       </result>
    </test-case>
 
@@ -2409,6 +2421,132 @@
          <assert-deep-eq>'shape', 'kind', 'name', 'radius', 'circle'</assert-deep-eq>
       </result>
    </test-case>
+   
+   <test-case name="recordTypeDecl-191" covers-40="PR2979 PR3037">
+      <description>Trivial extension to add an integrity constraint.</description>
+      <created by="Michael Kay" on="2026-11-11"/>
+      <test>
+         declare record local:rectangle(x as xs:double, y as xs:double) where ?x ge 0 and ?y ge 0;
+         declare record local:square extends local:rectangle() where ?x eq ?y;
+         declare function local:square($x as xs:double) {
+            local:square($x, $x)
+         };   
+         local:square(5)?y
+      </test>
+      <result>
+         <assert-eq>5</assert-eq>
+      </result>
+   </test-case>
+   
+   <test-case name="recordTypeDecl-192" covers-40="PR2979 PR3037">
+      <description>Trivial extension to add an integrity constraint.</description>
+      <created by="Michael Kay" on="2026-11-11"/>
+      <modified by="Christian Gruen" on="2026-12-01" change="PR3103"/>
+      <test>
+         declare record local:rectangle(x as xs:double, y as xs:double) where ?x ge 0 and ?y ge 0;
+         declare record local:square extends local:rectangle() where ?x eq ?y;
+         declare function local:square($x as xs:double) {
+            local:square($x, $x)
+         };   
+         local:square(-5)?y
+      </test>
+      <result>
+         <error code="XPDY0157"/>
+      </result>
+   </test-case>
+   
+   <test-case name="recordTypeDecl-193" covers-40="PR2979 PR3037">
+      <description>Instance-of test with record extension.</description>
+      <created by="Michael Kay" on="2026-11-11"/>
+      <test>
+         declare record local:rectangle(x as xs:double, y as xs:double);
+         declare record local:square extends local:rectangle() where ?x eq ?y;
+         local:square(5, 5) instance of local:rectangle
+      </test>
+      <result>
+         <assert-true/>
+      </result>
+   </test-case>
+   
+   <test-case name="recordTypeDecl-194" covers-40="PR2979 PR3037">
+      <description>Instance-of test with record extension.</description>
+      <created by="Michael Kay" on="2026-11-11"/>
+      <test>
+         declare record local:rectangle(x as xs:double, y as xs:double);
+         declare record local:square extends local:rectangle() where ?x eq ?y;
+         local:rectangle(5, 5) instance of local:square
+      </test>
+      <result>
+         <assert-false/>
+      </result>
+   </test-case>
+   
+   <test-case name="recordTypeDecl-195" covers-40="PR2979 PR3037">
+      <description>Treat as with record extension.</description>
+      <created by="Michael Kay" on="2026-11-11"/>
+      <test>
+         declare record local:rectangle(x as xs:double, y as xs:double);
+         declare record local:square extends local:rectangle() where ?x eq ?y;
+         (local:square(5, 5) treat as local:rectangle) instance of local:square
+      </test>
+      <result>
+         <assert-true/>
+      </result>
+   </test-case>
+   
+   <test-case name="recordTypeDecl-196" covers-40="PR2979 PR3037">
+      <description>Failing cast.</description>
+      <created by="Michael Kay" on="2026-11-11"/>
+      <modified by="Christian Gruen" on="2026-12-01" change="PR3103"/>
+      <test>
+         declare record local:rectangle(x as xs:double, y as xs:double);
+         declare record local:square extends local:rectangle() where ?x eq ?y;
+         local:rectangle(5, 6) cast as local:square
+      </test>
+      <result>
+         <error code="XPDY0157"/>
+      </result>
+   </test-case>
+   
+   <test-case name="recordTypeDecl-197" covers-40="PR2979 PR3037">
+      <description>Successful cast.</description>
+      <created by="Michael Kay" on="2026-11-11"/>
+      <test>
+         declare record local:rectangle(x as xs:double, y as xs:double);
+         declare record local:square extends local:rectangle() where ?x eq ?y;
+         type-of(local:rectangle(5, 5) cast as local:square)
+      </test>
+      <result>
+         <assert>contains($result, 'square')</assert>
+      </result>
+   </test-case>
+   
+   <test-case name="recordTypeDecl-198" covers-40="PR2979 PR3037">
+      <description>An integrity constraint that uses local variables</description>
+      <created by="Michael Kay" on="2026-11-11"/>
+      <test>
+         declare record local:data(name as xs:string, value as xs:integer*)
+            where every $i in ?value satisfies $i gt 0;
+         local:data("foo", (8, 6, 3, 5, 10))
+      </test>
+      <result>
+         <assert>sum($result?value) = 32</assert>
+      </result>
+   </test-case>
+   
+   <test-case name="recordTypeDecl-199" covers-40="PR2979 PR3037">
+      <description>An integrity constraint that uses local variables</description>
+      <created by="Michael Kay" on="2026-11-11"/>
+      <modified by="Christian Gruen" on="2026-12-01" change="PR3103"/>
+      <test>
+         declare record local:data(name as xs:string, value as xs:integer*)
+            where every $i in ?value satisfies $i gt 0;
+         local:data("foo", (8, 6, 3, -5, 10))
+      </test>
+      <result>
+         <error code="XPDY0157"/>
+      </result>
+   </test-case>
 
    <test-case name="recordTypeDecl-200" covers-40="PR3103">
       <description>Record types: field order, subtyping and coercion</description>
@@ -2431,7 +2569,7 @@
          declare record local:b extends local:a(%fixed m := 2, y := 0);
          declare record local:c extends local:a(%fixed m := 3, y := 0);
          (
-           (local:a() cast as local:b)?m,
+           (local:a() cast as local:b)?m, 
            (local:b() cast as local:a)?m,
            (local:c() cast as local:b)?m,
            (local:c() coerce as local:b)?m
@@ -2625,131 +2763,7 @@
       </result>
    </test-case>
    
-   <test-case name="recordTypeDecl-191" covers-40="PR2979 PR3037">
-      <description>Trivial extension to add an integrity constraint.</description>
-      <created by="Michael Kay" on="2026-11-11"/>
-      <test>
-         declare record local:rectangle(x as xs:double, y as xs:double) where ?x ge 0 and ?y ge 0;
-         declare record local:square extends local:rectangle() where ?x eq ?y;
-         declare function local:square($x as xs:double) {
-            local:square($x, $x)
-         };   
-         local:square(5)?y
-      </test>
-      <result>
-         <assert-eq>5</assert-eq>
-      </result>
-   </test-case>
    
-   <test-case name="recordTypeDecl-192" covers-40="PR2979 PR3037">
-      <description>Trivial extension to add an integrity constraint.</description>
-      <created by="Michael Kay" on="2026-11-11"/>
-      <modified by="Christian Gruen" on="2026-12-01" change="PR3103"/>
-      <test>
-         declare record local:rectangle(x as xs:double, y as xs:double) where ?x ge 0 and ?y ge 0;
-         declare record local:square extends local:rectangle() where ?x eq ?y;
-         declare function local:square($x as xs:double) {
-            local:square($x, $x)
-         };   
-         local:square(-5)?y
-      </test>
-      <result>
-         <error code="XPDY0157"/>
-      </result>
-   </test-case>
-   
-   <test-case name="recordTypeDecl-193" covers-40="PR2979 PR3037">
-      <description>Instance-of test with record extension.</description>
-      <created by="Michael Kay" on="2026-11-11"/>
-      <test>
-         declare record local:rectangle(x as xs:double, y as xs:double);
-         declare record local:square extends local:rectangle() where ?x eq ?y;
-         local:square(5, 5) instance of local:rectangle
-      </test>
-      <result>
-         <assert-true/>
-      </result>
-   </test-case>
-   
-   <test-case name="recordTypeDecl-194" covers-40="PR2979 PR3037">
-      <description>Instance-of test with record extension.</description>
-      <created by="Michael Kay" on="2026-11-11"/>
-      <test>
-         declare record local:rectangle(x as xs:double, y as xs:double);
-         declare record local:square extends local:rectangle() where ?x eq ?y;
-         local:rectangle(5, 5) instance of local:square
-      </test>
-      <result>
-         <assert-false/>
-      </result>
-   </test-case>
-   
-   <test-case name="recordTypeDecl-195" covers-40="PR2979 PR3037">
-      <description>Treat as with record extension.</description>
-      <created by="Michael Kay" on="2026-11-11"/>
-      <test>
-         declare record local:rectangle(x as xs:double, y as xs:double);
-         declare record local:square extends local:rectangle() where ?x eq ?y;
-         (local:square(5, 5) treat as local:rectangle) instance of local:square
-      </test>
-      <result>
-         <assert-true/>
-      </result>
-   </test-case>
-   
-   <test-case name="recordTypeDecl-196" covers-40="PR2979 PR3037">
-      <description>Failing cast.</description>
-      <created by="Michael Kay" on="2026-11-11"/>
-      <modified by="Christian Gruen" on="2026-12-01" change="PR3103"/>
-      <test>
-         declare record local:rectangle(x as xs:double, y as xs:double);
-         declare record local:square extends local:rectangle() where ?x eq ?y;
-         local:rectangle(5, 6) cast as local:square
-      </test>
-      <result>
-         <error code="XPDY0157"/>
-      </result>
-   </test-case>
-   
-   <test-case name="recordTypeDecl-197" covers-40="PR2979 PR3037">
-      <description>Successful cast.</description>
-      <created by="Michael Kay" on="2026-11-11"/>
-      <test>
-         declare record local:rectangle(x as xs:double, y as xs:double);
-         declare record local:square extends local:rectangle() where ?x eq ?y;
-         type-of(local:rectangle(5, 5) cast as local:square)
-      </test>
-      <result>
-         <assert>contains($result, 'square')</assert>
-      </result>
-   </test-case>
-   
-   <test-case name="recordTypeDecl-198" covers-40="PR2979 PR3037">
-      <description>An integrity constraint that uses local variables</description>
-      <created by="Michael Kay" on="2026-11-11"/>
-      <test>
-         declare record local:data(name as xs:string, value as xs:integer*)
-            where every $i in ?value satisfies $i gt 0;
-         local:data("foo", (8, 6, 3, 5, 10))
-      </test>
-      <result>
-         <assert>sum($result?value) = 32</assert>
-      </result>
-   </test-case>
-   
-   <test-case name="recordTypeDecl-199" covers-40="PR2979 PR3037">
-      <description>An integrity constraint that uses local variables</description>
-      <created by="Michael Kay" on="2026-11-11"/>
-      <modified by="Christian Gruen" on="2026-12-01" change="PR3103"/>
-      <test>
-         declare record local:data(name as xs:string, value as xs:integer*)
-            where every $i in ?value satisfies $i gt 0;
-         local:data("foo", (8, 6, 3, -5, 10))
-      </test>
-      <result>
-         <error code="XPDY0157"/>
-      </result>
-   </test-case>
    
    <test-case name="recordTypeDecl-220" covers-40="PR2979 PR3037">
       <description>An very simple integrity constraint</description>
@@ -2904,6 +2918,78 @@
       </test>
       <result>
          <assert-eq>"foo"</assert-eq>
+      </result>
+   </test-case>
+   
+   <test-case name="recordTypeDecl-231" covers-40="PR3103">
+      <description>Integrity constraint satisfied after a composite "but with"</description>
+      <created by="Michael Kay" on="2026-12-11"/>
+      <test>
+         declare record local:pos(x as xs:integer, y as xs:integer, z as xs:boolean) where ?x eq ?y;
+         let $result := local:pos(2, 2, true()) but with {'x': 5, 'y': 5, 'z':false()}
+         return $result?z
+      </test>
+      <result>
+         <assert-false/>
+      </result>
+   </test-case>
+   
+   <test-case name="recordTypeDecl-232" covers-40="PR3103">
+      <description>
+         Nasty integrity constraint. 
+         During evaluation of the constraint, the map isn't yet
+         an instance of the target record type.
+      </description>
+      <created by="Michael Kay" on="2026-12-11"/>
+      <test>
+         declare function local:is-pos($x) {
+           $x instance of local:pos
+         };
+         declare record local:pos(x as xs:integer) where not(local:is-pos(.));
+         let $result := local:pos(2) but with {'x': 3}
+         return $result?x
+      </test>
+      <result>
+         <assert-eq>3</assert-eq>
+      </result>
+   </test-case>
+   
+   <test-case name="recordTypeDecl-233" covers-40="PR3103">
+      <description>Updating integrity constraint</description>
+      <created by="Michael Kay" on="2026-12-11"/>
+      <test>
+         declare record local:pos(x as xs:integer) where (map:put(., 'x', ?x+20) => map:size()) lt 10;
+         let $result := local:pos(2) but with {'x': 3}
+         return $result?x
+      </test>
+      <result>
+         <assert-eq>3</assert-eq>
+      </result>
+   </test-case>
+   
+   <test-case name="recordTypeDecl-234" covers-40="PR3103">
+      <description>Integrity constraint tests map type</description>
+      <created by="Michael Kay" on="2026-12-11"/>
+      <test>
+         declare record local:pos(x as xs:string) where . instance of map(xs:string, enum('zzz', 'ZZZ'));
+         let $result := local:pos('zzz') but with {'x': 'ZZZ'}
+         return $result?x
+      </test>
+      <result>
+         <assert-eq>"ZZZ"</assert-eq>
+      </result>
+   </test-case>
+   
+   <test-case name="recordTypeDecl-235" covers-40="PR3103">
+      <description>Integrity constraint tests map type and fails</description>
+      <created by="Michael Kay" on="2026-12-11"/>
+      <test>
+         declare record local:pos(x as xs:string) where . instance of map(xs:string, enum('zzz', 'XXX'));
+         let $result := local:pos('zzz') but with {'x': 'ZZZ'}
+         return $result?x
+      </test>
+      <result>
+         <error code="XPDY0157"/>
       </result>
    </test-case>
    
