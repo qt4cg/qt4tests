@@ -667,35 +667,91 @@
     </xs:element>
 
     <xs:element name="allow">
-        <xs:annotation>
-            <xs:documentation>
-                <div>
-                    <h3>allow</h3>
-                    <p>Add a URI or URI regex pattern to the resource allow-list.</p>
-                </div> 
-            </xs:documentation>
-        </xs:annotation>
-        <xs:complexType>
-          <xs:attribute name="href" type="xs:anyURI">
-            <xs:annotation>
-              <xs:documentation>
-                <p>Identifies a URI to be added to the allow-list. Relative URIs are made 
-                absolute with respect to the allow element.</p>
-              </xs:documentation>
-            </xs:annotation>
-          </xs:attribute>
-          <xs:attribute name="regex" type="xs:string">
-            <xs:annotation>
-              <xs:documentation>
-                <p>Identifies a set of URIs by regex.</p>
-              </xs:documentation>
-            </xs:annotation>
-          </xs:attribute>
-        </xs:complexType>
-        <xs:key name="AllowHrefOrRegex">
-          <xs:selector xpath="." />
-          <xs:field xpath="@href | @regex"/>
-        </xs:key>
+      <xs:annotation>
+        <xs:documentation>
+          <div>
+            <h3>allow</h3>
+            <p>Add items to the resource allow-list</p>
+          </div> 
+        </xs:documentation>
+      </xs:annotation>
+      <xs:complexType>
+        <xs:sequence>
+          <xs:choice maxOccurs="unbounded">
+            <xs:element name="uri">
+              <xs:annotation>
+                <xs:documentation>
+                  <div>
+                    <h3>uri</h3>
+                    <p>Add URI or URI-regex patterns to resource allow-list</p>
+                  </div> 
+                </xs:documentation>
+              </xs:annotation>
+              <xs:complexType>
+                <xs:attribute name="href" type="xs:anyURI">
+                  <xs:annotation>
+                    <xs:documentation>
+                      <p>Identifies a URI to be added to the allow-list. Relative URIs are made 
+                      absolute with respect to the allow element.</p>
+                    </xs:documentation>
+                  </xs:annotation>
+                </xs:attribute>
+                <xs:attribute name="regex" type="xs:string">
+                  <xs:annotation>
+                    <xs:documentation>
+                      <p>Identifies a set of URIs by regex.</p>
+                    </xs:documentation>
+                  </xs:annotation>
+                </xs:attribute>
+              </xs:complexType>
+              <xs:key name="AllowHrefOrRegex">
+                <xs:selector xpath="." />
+                <xs:field xpath="@href | @regex"/>
+              </xs:key>
+            </xs:element>
+
+            <xs:element name="system-property">
+              <xs:annotation>
+                <xs:documentation>
+                  <div>
+                    <h3>system-property</h3>
+                    <p>Add a system property to the allow list.</p>
+                  </div> 
+                </xs:documentation>
+              </xs:annotation>
+              <xs:complexType>
+                <xs:attribute name="name" type="xs:QName" use="required">
+                  <xs:annotation>
+                    <xs:documentation>
+                      <p>The name of a system property that may be queried by untrusted code.</p>
+                    </xs:documentation>
+                  </xs:annotation>
+                </xs:attribute>
+              </xs:complexType>
+            </xs:element>
+
+            <xs:element name="environment-variable">
+              <xs:annotation>
+                <xs:documentation>
+                  <div>
+                    <h3>environment-variable</h3>
+                    <p>Add an environment variable name to the allow list.</p>
+                  </div> 
+                </xs:documentation>
+              </xs:annotation>
+              <xs:complexType>
+                <xs:attribute name="name" type="xs:string" use="required">
+                  <xs:annotation>
+                    <xs:documentation>
+                      <p>The name of an environment variable that may be queried by untrusted code.</p>
+                    </xs:documentation>
+                  </xs:annotation>
+                </xs:attribute>
+              </xs:complexType>
+            </xs:element>
+          </xs:choice>
+        </xs:sequence>
+      </xs:complexType>
     </xs:element>
     
     <xs:element name="test-set">
