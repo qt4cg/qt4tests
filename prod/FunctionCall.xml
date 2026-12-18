@@ -853,8 +853,9 @@
    <test-case name="FunctionCall-051" covers-30="union-as-sequence-type">
       <description>Test subtype relationship of element(*, U) and element(*, V) where U and V are impure union types.</description>
       <created by="Michael Kay" on="2018-11-07"/>
+      <modified by="Michael Kay" on="2026-12-17" change="4.0 drops contravariance"/>
       <environment ref="unionListDefined"/>
-      <dependency type="spec" value="XQ30+"/>
+      <dependency type="spec" value="XQ30 XQ31"/>
       <dependency type="feature" value="schemaImport"/>
       <dependency type="feature" value="higherOrderFunctions"/>
       <test><![CDATA[
@@ -862,6 +863,25 @@
          import schema "http://www.w3.org/XQueryTest/unionListDefined";
          declare variable $f := function($in as element(*, lu:approximateDate)) as xs:integer {string-length(string($in))};
          $f instance of function(element(*, lu:restrictedUnion)) as xs:integer 
+      ]]></test>
+      <result>
+         <assert-true/>
+      </result>
+   </test-case>
+   
+   <test-case name="FunctionCall-051a" covers-30="union-as-sequence-type" covers-40="PR3100">
+      <description>Test subtype relationship of element(*, U) and element(*, V) where U and V are impure union types.</description>
+      <created by="Michael Kay" on="2018-11-07"/>
+      <modified by="Michael Kay" on="2026-12-17" change="4.0 drops contravariance, PR3100"/>
+      <environment ref="unionListDefined"/>
+      <dependency type="spec" value="XQ30+"/>
+      <dependency type="feature" value="schemaImport"/>
+      <dependency type="feature" value="higherOrderFunctions"/>
+      <test><![CDATA[
+         declare namespace lu = 'http://www.w3.org/XQueryTest/unionListDefined' ;
+         import schema "http://www.w3.org/XQueryTest/unionListDefined";
+         declare variable $f := function() as element(*, lu:restrictedUnion)? {};
+         $f instance of function() as element(*, lu:approximateDate)? 
       ]]></test>
       <result>
          <assert-true/>

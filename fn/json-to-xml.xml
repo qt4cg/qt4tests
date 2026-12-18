@@ -873,7 +873,7 @@
       <modified by="Debbie Lockett" on="2015-08-07" change="Modified assertion to work in XPath as well as XQuery"/>
       <modified by="Debbie Lockett" on="2015-08-12" change="Added XQuery dependency"/>
       <modified by="Christian Gruen" on="2015-10-21" change="Schema import dependency added."/>
-      <dependency type="spec" value="XQ31+"/>
+      <dependency type="spec" value="XQ31"/>
       <dependency type="feature" value="schemaImport"/>
       <test>
          import schema "http://www.w3.org/2005/xpath-functions";
@@ -886,6 +886,29 @@
       </test>
       <result>
          <assert-deep-eq>(1,1) ! ("-\b-\t-\u0001-", "-&#xFFFD;-&#x09;-&#xFFFD;-")</assert-deep-eq>
+      </result>
+   </test-case>
+   
+   <test-case name="json-to-xml-045a">
+      <description>Alternate escape dynamically</description>
+      <created by="Josh Spiegel" on="2015-07-27"/>
+      <modified by="Debbie Lockett" on="2015-08-07" change="Modified assertion to work in XPath as well as XQuery"/>
+      <modified by="Debbie Lockett" on="2015-08-12" change="Added XQuery dependency"/>
+      <modified by="Christian Gruen" on="2015-10-21" change="Schema import dependency added."/>
+      <modified by="Michael Kay" on="2026-12-16" change="4.0 does no fallback for valid XML 1.1 characters."/>
+      <dependency type="spec" value="XQ40+"/>
+      <dependency type="feature" value="schemaImport"/>
+      <test>
+         import schema "http://www.w3.org/2005/xpath-functions";
+          
+         for $i in 1 to 4
+         let $escape := $i mod 2 eq 1
+         let $options := map { 'escape' : $escape }
+         return
+             fn:json-to-xml('"-\b-\t-\u0001-"', $options)/fn:string/fn:string()
+      </test>
+      <result>
+         <assert-deep-eq>(1,1) ! ("-\b-\t-\u0001-", codepoints-to-string((45, 8, 45, 9, 45, 1, 45)))</assert-deep-eq>
       </result>
    </test-case>
    

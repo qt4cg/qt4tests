@@ -1930,18 +1930,18 @@ return $module?variables?(QName('urn:x', 'v'))
   </test-case>
 
   <test-case name="fn-load-xquery-module-524" covers-40="PR1333 PR2213 PR2998">
-    <description>Loads a module with the 'trusted' option.</description>
+    <description>Loads a module without the 'trusted' option.</description>
     <created by="Christian Gruen" on="2026-10-04"/>
     <modified by="Christian Gruen" on="2026-10-27" change="PR2998"/>
     <dependency type="spec" value="XQ40+"/>
     <test>
-let $names := available-environment-variables()
-let $module := load-xquery-module('urn:x', {
-  'content': 'module namespace x = "urn:x";
-    declare function x:f($name) { environment-variable($name) };'
-})
-let $f := $module?functions?(QName('urn:x', 'f'))?1
-return empty($names) or empty($f($names[1]))
+      let $names := available-environment-variables()
+      let $module := load-xquery-module('urn:x', {
+        'content': 'module namespace x = "urn:x";
+                    declare function x:f($name) { environment-variable($name) };'
+      })
+      let $f := $module?functions?(QName('urn:x', 'f'))?1
+      return empty($names) or empty($f($names[1]))
     </test>
     <result>
       <assert-true/>
@@ -1949,7 +1949,7 @@ return empty($names) or empty($f($names[1]))
   </test-case>
 
   <test-case name="fn-load-xquery-module-525" covers-40="PR1333 PR2213 PR2998">
-    <description>Loads a module with the 'trusted' option.</description>
+    <description>Loads a module without the 'trusted' option.</description>
     <created by="Christian Gruen" on="2026-10-04"/>
     <modified by="Christian Gruen" on="2026-10-27" change="PR2998"/>
     <dependency type="spec" value="XQ40+"/>
@@ -1971,17 +1971,17 @@ return empty($names) or empty($f($names[1]))
     <created by="Christian Gruen" on="2026-10-21"/>
     <dependency type="spec" value="XQ40+"/>
     <test>
-let $module := load-xquery-module('urn:x', {
-  'content': 'module namespace x = "urn:x";
-    declare function x:f() {
-      load-xquery-module("urn:y", {
-        "content": "module namespace y = ''urn:y'';
-          declare function y:f() { exists(doc(''../docs/bib.xml'')/*/*) };"
-      })?functions?(QName("urn:y", "f"))?0()
-    };',
-  'trusted': true()
-})
-return $module?functions?(QName('urn:x', 'f'))?0()
+      let $module := load-xquery-module('urn:x', {
+        'content': 'module namespace x = "urn:x";
+          declare function x:f() {
+            load-xquery-module("urn:y", {
+              "content": "module namespace y = ''urn:y'';
+                          declare function y:f() { exists(doc(''../docs/bib.xml'')/*/*) };"
+            })?functions?(QName("urn:y", "f"))?0()
+          };',
+        'trusted': true()
+      })
+      return $module?functions?(QName('urn:x', 'f'))?0()
     </test>
     <result>
       <error code="FODC0016"/>
@@ -1993,23 +1993,23 @@ return $module?functions?(QName('urn:x', 'f'))?0()
     <created by="Christian Gruen" on="2026-10-21"/>
     <dependency type="spec" value="XQ40+"/>
     <test>
-let $module := load-xquery-module('urn:x', {
-  'content': 'module namespace x = "urn:x";
-    declare function x:f() {
-      load-xquery-module("urn:y", {
-        "content": "module namespace y = ''urn:y'';
-          declare function y:f() {
-            load-xquery-module(''urn:z'', {
-              ''content'': ''module namespace z = ""urn:z"";
-                declare function z:f() { exists(doc(""../docs/bib.xml"")/*/*) };'',
-              ''trusted'': true()
-            })?functions?(QName(''urn:z'', ''f''))?0()
-          };"
-      })?functions?(QName("urn:y", "f"))?0()
-    };',
-  'trusted': true()
-})
-return $module?functions?(QName('urn:x', 'f'))?0()
+      let $module := load-xquery-module('urn:x', {
+        'content': 'module namespace x = "urn:x";
+          declare function x:f() {
+            load-xquery-module("urn:y", {
+              "content": "module namespace y = ''urn:y'';
+                          declare function y:f() {
+                            load-xquery-module(''urn:z'', {
+                              ''content'': ''module namespace z = ""urn:z"";
+                                declare function z:f() { exists(doc(""../docs/bib.xml"")/*/*) };'',
+                              ''trusted'': true()
+                            })?functions?(QName(''urn:z'', ''f''))?0()
+                          };"
+            })?functions?(QName("urn:y", "f"))?0()
+          };',
+        'trusted': true()
+      })
+      return $module?functions?(QName('urn:x', 'f'))?0()
     </test>
     <result>
       <error code="FODC0016"/>
