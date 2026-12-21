@@ -306,4 +306,33 @@ function-annotations(local:inc#1) => map:merge()
       </result>
    </test-case>
 
+   <test-case name="fn-function-annotations-026" covers-40="PR3135">
+      <description>Annotation with empty argument list is equivalent to annotation without argument list.</description>
+      <created by="Gunther Rademacher" on="2026-12-21"/>
+      <dependency type="spec" value="XQ40+"/>
+      <test>
+         let $a := %local:x fn() { 1 }
+         let $b := %local:x() fn() { 1 }
+         return deep-equal(function-annotations($a), function-annotations($b))
+      </test>
+      <result>
+         <assert-true/>
+      </result>
+   </test-case>
+
+   <test-case name="fn-function-annotations-027" covers-40="PR3135">
+      <description>Annotation with empty argument list yields an empty value.</description>
+      <created by="Gunther Rademacher" on="2026-12-21"/>
+      <dependency type="spec" value="XQ40+"/>
+      <test><![CDATA[
+declare %private() %local:x() function local:inc($c) { $c + 1 };
+function-annotations(local:inc#1) => map:merge()
+      ]]></test>
+      <result>
+         <assert-deep-eq>map { QName('http://www.w3.org/2012/xquery', 'private'): (),
+                               QName('http://www.w3.org/2005/xquery-local-functions', 'x'): () }
+         </assert-deep-eq>
+      </result>
+   </test-case>
+
 </test-set>
