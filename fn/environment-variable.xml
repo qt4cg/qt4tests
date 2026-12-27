@@ -5,6 +5,20 @@
    <link type="spec" document="http://www.w3.org/TR/xpath-functions-30/"
          idref="func-environment-variable"/>
 
+   <environment name="fn-environment-untrusted">
+     <allow>
+       <environment-variable name="QTTEST"/>
+       <environment-variable name="QTTEST2"/>
+       <environment-variable name="QTTESTEMPTY"/>
+     </allow>
+   </environment>
+
+   <environment name="fn-environment-trust-PATH">
+     <allow>
+       <environment-variable name="PATH"/>
+     </allow>
+   </environment>
+
      <!--* some of these tests require two environment variables:
 	 * QTTEST, if set, must equal th string value "42"
 	 * QTTEST2 must equal "other"
@@ -178,4 +192,34 @@
 	  <assert-true/>
       </result>
    </test-case>
+
+   <!-- These tests blithely assume that the environment contains a
+        variable named PATH. -->
+
+   <test-case name="environment-variable-013">
+      <description>Check untrusted access</description>
+      <created by="Norm Tovey-Walsh" on="2026-12-14"/>
+      <environment ref="fn-environment-untrusted"/>
+      <dependency type="spec" value="XP40+ XQ40+"/>
+      <test>
+	empty(fn:environment-variable('PATH'))
+      </test>
+      <result>
+	<assert-true/>
+      </result>
+   </test-case>
+
+   <test-case name="environment-variable-014">
+      <description>Check untrusted access</description>
+      <created by="Norm Tovey-Walsh" on="2026-12-14"/>
+      <environment ref="fn-environment-trust-PATH"/>
+      <dependency type="spec" value="XP40+ XQ40+"/>
+      <test>
+	empty(fn:environment-variable('PATH'))
+      </test>
+      <result>
+	<assert-true/>
+      </result>
+   </test-case>
+
 </test-set>
