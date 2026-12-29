@@ -353,22 +353,41 @@ together with the numeric-equal operator "ge".
          <assert-false/>
       </result>
    </test-case>
+   
    <test-case name="op-divide-yearMonthDuration-17">
-      <description>
-*******************************************************
-Test: op-divide-yearMonthDuration-17                   
-Written By: Michael Kay                                
-Date: 5 March 2009                                     
-Purpose: Tests rounding performed by the "divide-yearMonthDuration" operator  
-See Erratum FO.E12                           .         
-*******************************************************
-</description>
+      <description>                                   
+         Purpose: Tests rounding performed by the "divide-yearMonthDuration" operator  
+         See Erratum FO.E12                           .         
+      </description>
       <created by="Michael Kay" on="2009-03-05"/>
       <test>for $i in (-2, -4, -10, -50, +50, +10, +4, +2) return (xs:yearMonthDuration("P5M") div $i)</test>
       <result>
          <assert-string-value>-P2M -P1M P0M P0M P0M P1M P1M P3M</assert-string-value>
       </result>
    </test-case>
+   
+   <test-case name="op-divide-yearMonthDuration-18">
+      <description>                                   
+         Divide by a very small number                          .         
+      </description>
+      <created by="Michael Kay" on="2026-12-28"/>
+      <test>xs:yearMonthDuration("P1000000000M") div 0.00000000000001</test>
+      <result>
+         <error code="FODT0002"/>
+      </result>
+   </test-case>
+   
+   <test-case name="op-divide-yearMonthDuration-19">
+      <description>                                   
+         Divide by a very large number                          .         
+      </description>
+      <created by="Michael Kay" on="2026-12-28"/>
+      <test>xs:yearMonthDuration("P1M") div 100000000</test>
+      <result>
+         <assert-eq>xs:yearMonthDuration("P0M")</assert-eq>
+      </result>
+   </test-case>
+   
    <test-case name="K-YearMonthDurationDivide-1">
       <description>
 *******************************************************
@@ -431,21 +450,31 @@ See Erratum FO.E12                           .
          <error code="FODT0002"/>
       </result>
    </test-case>
+   
    <test-case name="K-YearMonthDurationDivide-5">
-      <description>
-*******************************************************
- Test: K-YearMonthDurationDivide-5                     
- Written by: Frans Englich                             
- Date: 2007-11-22T11:31:21+01:00                       
- Purpose: Simple test of dividing a xs:yearMonthDuration with NaN. 
-*******************************************************
-</description>
+      <description>                      
+         Purpose: Simple test of dividing a xs:yearMonthDuration with NaN. 
+      </description>
       <created by="Frans Englich" on="2007-11-26+01:00"/>
+      <dependency type="spec" value="XQ10 XQ30 XQ31 XP20 XP30 XP31"/>
       <test>xs:yearMonthDuration("P3Y36M") div xs:double("NaN")</test>
       <result>
          <error code="FOCA0005"/>
       </result>
    </test-case>
+   
+   <test-case name="K-YearMonthDurationDivide-5a" covers-40="PR2628">
+      <description>                      
+         Purpose: Simple test of dividing a xs:yearMonthDuration with NaN. 
+      </description>
+      <created by="Michael Kay" on="2026-12-28"/>
+      <dependency type="spec" value="XP40+ XQ40+"/>
+      <test>xs:yearMonthDuration("P3Y36M") div xs:double("NaN")</test>
+      <result>
+         <error code="FORG0001"/>
+      </result>
+   </test-case>
+   
    <test-case name="K-YearMonthDurationDivide-6">
       <description>
 *******************************************************

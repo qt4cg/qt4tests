@@ -360,7 +360,7 @@ together with the numeric-equal operator "ge".
    <test-case name="op-multiply-yearMonthDuration-17">
       <description>
 *******************************************************
-Test: op-multiply-yearMonthDuration-16                 
+Test: op-multiply-yearMonthDuration-17                 
 Written By: Carmelo Montanez                           
 Date: June 30, 2005                                    
 Purpose: Evaluates The "multiply-yearMonthDuration" operator
@@ -389,22 +389,33 @@ multiplied by -0.  Use of fn:count to avoid empty file.
          <assert-string-value>1</assert-string-value>
       </result>
    </test-case>
+   
    <test-case name="op-multiply-yearMonthDuration-19">
-      <description>
-*******************************************************
-Test: op-multiply-yearMonthDuration-19                 
-Written By: Carmelo Montanez                           
-Date: June 30, 2005                                    
-Purpose: Evaluates The "multiply-yearMonthDuration" operator
-with arg2 set to NaN.  Should raise an error           
-*******************************************************
-</description>
+      <description>                                  
+         Purpose: Evaluates The "multiply-yearMonthDuration" operator
+         with arg2 set to NaN.  Should raise an error           
+      </description>
       <created by="Carmelo Montanez" on="2005-06-29"/>
+      <dependency type="spec" value="XP20 XP30 XP31 XQ10 XQ30 XQ31"/>
       <test>xs:yearMonthDuration("P13Y09M") * fn:number(())</test>
       <result>
          <error code="FOCA0005"/>
       </result>
    </test-case>
+   
+   <test-case name="op-multiply-yearMonthDuration-19a" covers-40="PR2628">
+      <description>
+         Purpose: Evaluates The "multiply-yearMonthDuration" operator
+         with arg2 set to NaN.  Should raise an error           
+      </description>
+      <created by="Michael Kay" on="2026-12-28"/>
+      <dependency type="spec" value="XP40+ XQ40+"/>
+      <test>xs:yearMonthDuration("P13Y09M") * fn:number(())</test>
+      <result>
+         <error code="FORG0001"/>
+      </result>
+   </test-case>
+   
    <test-case name="op-multiply-yearMonthDuration-20">
       <description>
 *******************************************************
@@ -420,6 +431,37 @@ Purpose: Test rounding behaviour, FO.E12.
          <assert-string-value>-P4M -P3M -P3M -P1M P0M P0M P0M P1M P1M P3M P4M P4M</assert-string-value>
       </result>
    </test-case>
+   
+   <test-case name="op-multiply-yearMonthDuration-21">
+      <description>
+         Overflow assuming an integer (32 bit) number of months (Saxon bug 7384)
+      </description>
+      <created by="Michael Kay after Svante Schubert" on="2026-12-22"/>
+      <test>xs:yearMonthDuration('P2000000000M') * 2</test>
+      <result>
+         <any-of>
+            <assert-eq>xs:yearMonthDuration('P4000000000M')</assert-eq>
+            <error code="FODT0002"/>
+         </any-of>
+      </result>
+   </test-case>
+   
+   <test-case name="op-multiply-yearMonthDuration-22">
+      <description>
+         Overflow assuming an integer (32 bit) number of months (Saxon bug 7384)
+      </description>
+      <created by="Michael Kay after Svante Schubert" on="2026-12-22"/>
+      <test>xs:yearMonthDuration('-P2000000000M') * 2</test>
+      <result>
+         <any-of>
+            <assert-eq>xs:yearMonthDuration('-P4000000000M')</assert-eq>
+            <error code="FODT0002"/>
+         </any-of>        
+      </result>
+   </test-case>
+   
+   
+   
    <test-case name="K-YearMonthDurationMultiply-1">
       <description>
 *******************************************************
@@ -480,51 +522,80 @@ Purpose: Test rounding behaviour, FO.E12.
          <assert-true/>
       </result>
    </test-case>
+   
    <test-case name="K-YearMonthDurationMultiply-5">
-      <description>
-*******************************************************
- Test: K-YearMonthDurationMultiply-5                   
- Written by: Frans Englich                             
- Date: 2007-11-22T11:31:21+01:00                       
- Purpose: Simple test of multiplying a xs:yearMonthDuration with INF. 
-*******************************************************
-</description>
+      <description>                      
+         Purpose: Simple test of multiplying a xs:yearMonthDuration with INF. 
+      </description>
       <created by="Frans Englich" on="2007-11-26+01:00"/>
+      <dependency type="spec" value="XQ10 XQ30 XQ31 XP20 XP30 XP31"/>
       <test>xs:yearMonthDuration("P3Y3M") * xs:double("INF")</test>
       <result>
          <error code="FODT0002"/>
       </result>
    </test-case>
+   
+   <test-case name="K-YearMonthDurationMultiply-5a" covers-40="PR2628">
+      <description>                      
+         Purpose: Simple test of multiplying a xs:yearMonthDuration with INF. 
+      </description>
+      <created by="Michael Kay" on="2026-12-28"/>
+      <dependency type="spec" value="XP40+ XQ40+"/>
+      <test>xs:yearMonthDuration("P3Y3M") * xs:double("INF")</test>
+      <result>
+         <error code="FORG0001"/>
+      </result>
+   </test-case>
+   
    <test-case name="K-YearMonthDurationMultiply-6">
-      <description>
-*******************************************************
- Test: K-YearMonthDurationMultiply-6                   
- Written by: Frans Englich                             
- Date: 2007-11-22T11:31:21+01:00                       
- Purpose: Simple test of multiplying a xs:yearMonthDuration with -INF. 
-*******************************************************
-</description>
+      <description>                      
+         Purpose: Simple test of multiplying a xs:yearMonthDuration with -INF. 
+      </description>
       <created by="Frans Englich" on="2007-11-26+01:00"/>
+      <dependency type="spec" value="XQ10 XQ30 XQ31 XP20 XP30 XP31"/>
       <test>xs:yearMonthDuration("P3Y3M") * xs:double("-INF")</test>
       <result>
          <error code="FODT0002"/>
       </result>
    </test-case>
+   
+   <test-case name="K-YearMonthDurationMultiply-6a" covers-40="PR2628">
+      <description>                      
+         Purpose: Simple test of multiplying a xs:yearMonthDuration with -INF. 
+      </description>
+      <created by="Michael Kay" on="2026-12-28"/>
+      <dependency type="spec" value="XP40+ XQ40+"/>
+      <test>xs:yearMonthDuration("P3Y3M") * xs:double("-INF")</test>
+      <result>
+         <error code="FORG0001"/>
+      </result>
+   </test-case>
+   
    <test-case name="K-YearMonthDurationMultiply-7">
-      <description>
-*******************************************************
- Test: K-YearMonthDurationMultiply-7                   
- Written by: Frans Englich                             
- Date: 2007-11-22T11:31:21+01:00                       
- Purpose: Simple test of multiplying a xs:yearMonthDuration with NaN. 
-*******************************************************
-</description>
+      <description>                    
+         Purpose: Simple test of multiplying a xs:yearMonthDuration with NaN. 
+      </description>
       <created by="Frans Englich" on="2007-11-26+01:00"/>
+      <dependency type="spec" value="XQ10 XQ30 XQ31 XP20 XP30 XP31"/>
       <test>xs:yearMonthDuration("P3Y3M") * xs:double("NaN")</test>
       <result>
          <error code="FOCA0005"/>
       </result>
    </test-case>
+   
+   <test-case name="K-YearMonthDurationMultiply-7a" covers-40="PR2628">
+      <description>                    
+         Purpose: Simple test of multiplying a xs:yearMonthDuration with NaN. 
+      </description>
+      <created by="Michael Kay" on="2026-12-28"/>
+      <dependency type="spec" value="XP40+ XQ40+"/>
+      <test>xs:yearMonthDuration("P3Y3M") * xs:double("NaN")</test>
+      <result>
+         <error code="FORG0001"/>
+      </result>
+   </test-case>
+
+   
    <test-case name="K-YearMonthDurationMultiply-8">
       <description>
 *******************************************************
@@ -646,9 +717,20 @@ Purpose: Test rounding behaviour, FO.E12.
    <test-case name="cbcl-multiply-yearMonthDuration-003">
       <description> test multiplication of xs:yearMonthDuration by NaN </description>
       <created by="Tim Mills" on="2008-05-14"/>
+      <dependency type="spec" value="XQ10 XQ30 XQ31 XP20 XP30 XP31"/>
       <test>xs:yearMonthDuration("P2Y") * xs:double('NaN')</test>
       <result>
          <error code="FOCA0005"/>
+      </result>
+   </test-case>
+   
+   <test-case name="cbcl-multiply-yearMonthDuration-003a" covers-40="PR2628">
+      <description> test multiplication of xs:yearMonthDuration by NaN </description>
+      <created by="Michael Kay" on="2026-12-28"/>
+      <dependency type="spec" value="XP40+ XQ40+"/>
+      <test>xs:yearMonthDuration("P2Y") * xs:double('NaN')</test>
+      <result>
+         <error code="FORG0001"/>
       </result>
    </test-case>
 
@@ -679,9 +761,20 @@ Purpose: Test rounding behaviour, FO.E12.
    <test-case name="cbcl-multiply-yearMonthDuration-006">
       <description> test multiplication of xs:yearMonthDuration by NaN </description>
       <created by="Tim Mills" on="2008-05-14"/>
+      <dependency type="spec" value="XQ10 XQ30 XQ31 XP20 XP30 XP31"/>
       <test>xs:double('NaN') * xs:yearMonthDuration("P2Y")</test>
       <result>
          <error code="FOCA0005"/>
+      </result>
+   </test-case>
+   
+   <test-case name="cbcl-multiply-yearMonthDuration-006a" covers-40="PR2628">
+      <description> test multiplication of xs:yearMonthDuration by NaN </description>
+      <created by="Michael Kay" on="2026-12-28"/>
+      <dependency type="spec" value="XP40+ XQ40+"/>
+      <test>xs:double('NaN') * xs:yearMonthDuration("P2Y")</test>
+      <result>
+         <error code="FORG0001"/>
       </result>
    </test-case>
    
